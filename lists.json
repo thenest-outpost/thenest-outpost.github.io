@@ -1,0 +1,13 @@
+{
+ "_how": "The dashboard reads this file. checklist: id must stay the same for an item (it is how a player's tick is remembered); resets is day, week (Monday 13:00 UTC) or vendor (Tuesday 06:00 UTC). newHere: {daily}, {weekly} and {vendor} in a note become that reset's time in the reader's own time zone.",
+ "checklist": [
+  {"id": "bounties", "text": "Use your Market Bounties free refreshes.", "resets": "day"},
+  {"id": "commissions", "text": "Finish any 5 commissions to claim the board.", "resets": "week"},
+  {"id": "vendor", "text": "Sell up to your vendor cap before the vendor reset.", "resets": "vendor"}
+ ],
+ "newHere": [
+  {"text": "Use your free Market Bounties refreshes", "note": "They come back at the daily reset, {daily}."},
+  {"text": "Finish any 5 commissions this week", "note": "That claims the whole board."},
+  {"text": "Sell up to your vendor cap", "note": "Before the vendor reset, {vendor}."}
+ ]
+}

@@ -359,14 +359,11 @@ body[data-lane="sweat"] .oa-three{display:none}
     <h2>Do this before the reset</h2>
     <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Your ticks stay on this device only.</p>
     <div class="ck" id="ck">
-      <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0/3</b></div>
+      <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
       <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
       <div class="two ck-lists">
-        <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3>
-          <label class="ck-i"><input type="checkbox" data-ck="bounties" data-per="day"><span>Use your Market Bounties free refreshes.</span></label></div>
-        <div class="box yes"><h3>This week</h3>
-          <label class="ck-i"><input type="checkbox" data-ck="commissions" data-per="week"><span>Finish any 5 commissions to claim the board. <em>Clears Monday.</em></span></label>
-          <label class="ck-i"><input type="checkbox" data-ck="vendor" data-per="vendor"><span>Sell up to your vendor cap before the vendor reset. <em>Clears Tuesday.</em></span></label></div>
+        <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3><div id="ckDay"></div></div>
+        <div class="box yes"><h3>This week</h3><div id="ckWeek"></div></div>
       </div>
     </div>
   </section>
@@ -862,10 +859,9 @@ draw(); setInterval(draw,1000);
     if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
     bits.push(' '+QUIPS[d.getDay()]);
     say($('brief'),bits);
-    const three=[
-      ['1','Use your free Market Bounties refreshes','They come back at the daily reset, '+fmtWhen.format(byKey.daily.target)+'.'],
-      ['2','Finish any 5 commissions this week','That claims the whole board.'],
-      ['3','Sell up to your vendor cap','Before the vendor reset, '+fmtWhen.format(byKey.vendor.target)+'.']];
+    const tok={daily:'daily',weekly:'wkreset',vendor:'vendor'};
+    const fill=s=>String(s||'').replace(/\{(daily|weekly|vendor)\}/g,(m,k)=>byKey[tok[k]]?fmtWhen.format(byKey[tok[k]].target):'');
+    const three=((window.NEST_LISTS||{}).newHere||[]).map((x,i)=>[String(i+1),x.text,fill(x.note)]);
     const ul=$('three'); ul.replaceChildren();
     three.forEach(([n,t,sub])=>{const li=document.createElement('li'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); i.textContent=n; w.textContent=t; sm.textContent=sub; w.appendChild(sm); li.append(i,w); ul.appendChild(li);});
     phases();
@@ -874,7 +870,7 @@ draw(); setInterval(draw,1000);
   document.querySelectorAll('.lane button').forEach(x=>x.addEventListener('click',()=>lane(x.dataset.lane)));
   let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
   $('scName').textContent=SC.name;
-  lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000);
+  lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000); window.nestRadioTick=tick;
 })();
 </script>
 <script>
@@ -887,29 +883,48 @@ draw(); setInterval(draw,1000);
   const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,2,6)};
   const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-  const boxes=[...root.querySelectorAll('input[data-ck]')];
+  const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
+    newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Tuesday.'};
+  let boxes=[], sig='';
+  function build(L){
+    const items=(L.checklist||[]).filter(x=>x&&x.id&&x.text&&start[x.resets]);
+    const s=JSON.stringify(items); if(s===sig) return; sig=s;
+    const day=document.getElementById('ckDay'), wk=document.getElementById('ckWeek'); day.replaceChildren(); wk.replaceChildren();
+    items.forEach(x=>{const l=document.createElement('label'), i=document.createElement('input'), t=document.createElement('span'); l.className='ck-i'; i.type='checkbox'; i.dataset.ck=x.id; i.dataset.per=x.resets; t.textContent=x.text;
+      if(CLEARS[x.resets]){const e=document.createElement('em'); e.textContent=' '+CLEARS[x.resets]; t.appendChild(e);}
+      l.append(i,t); (x.resets==='day'?day:wk).appendChild(l);});
+    day.parentNode.hidden=!day.children.length; wk.parentNode.hidden=!wk.children.length;
+    boxes=[...root.querySelectorAll('input[data-ck]')]; last=-1;
+  }
+  async function pull(){
+    let L=window.NEST_LISTS||FALLBACK;
+    try{const r=await fetch('lists.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.checklist)) L=j;}}catch(e){}
+    window.NEST_LISTS=L; build(L); draw(); if(window.nestRadioTick) window.nestRadioTick();
+  }
   const lines=[
-    ['Nothing ticked yet. The reset is not going to wait for you.','Zero for three. Bold strategy.','The list is short. Suspiciously doable.'],
-    ['One down. Do not get cocky.','A start. Wren has noted it.'],
-    ['Two down. One job left between you and smug.','So close you can smell the reset.'],
+    ['Nothing ticked yet. The reset is not going to wait for you.','A blank list. Bold strategy.','The list is short. Suspiciously doable.'],
+    ['Off the mark. Do not get cocky.','A start. Wren has noted it.'],
+    ['Over halfway. Smug is within reach.','So close you can smell the reset.'],
     ['All done. Go touch grass, or shoot something, your call.','Clean sweep. The outpost is proud, and slightly surprised.']
   ];
-  let last=-1;
+  var last=-1;
   function draw(){
+    if(!boxes.length){document.getElementById('ckNum').textContent='0'; return;}
     const now=Date.now(), ticks=read(KEY); let n=0;
     boxes.forEach(b=>{const on=ticks[b.dataset.ck]===start[b.dataset.per](now); b.checked=on; if(on)n++;});
     document.getElementById('ckArc').style.strokeDasharray=(n/boxes.length*100)+' 100';
     document.getElementById('ckNum').textContent=n+'/'+boxes.length;
     root.classList.toggle('all',n===boxes.length);
-    if(n!==last){const set=lines[Math.round(n/boxes.length*3)]; document.getElementById('ckSay').textContent=set[Math.floor(now/DAY)%set.length]; last=n;}
+    if(n!==last){const set=lines[n===0?0:n===boxes.length?3:n/boxes.length<=.5?1:2]; document.getElementById('ckSay').textContent=set[Math.floor(now/DAY)%set.length]; last=n;}
     /* Streak: days in a row with every daily item ticked. */
     const st=read(SKEY), today=dayStart(now), daily=boxes.filter(b=>b.dataset.per==='day');
-    if(daily.every(b=>b.checked) && st.last!==today){st.count=(st.last===today-DAY?(st.count||0):0)+1; st.last=today; write(SKEY,st);}
+    if(daily.length && daily.every(b=>b.checked) && st.last!==today){st.count=(st.last===today-DAY?(st.count||0):0)+1; st.last=today; write(SKEY,st);}
     const live=st.last===today||st.last===today-DAY?st.count||0:0;
     document.getElementById('ckStreak').textContent=live>1?live+' days in a row on the dailies.':live===1?'Day one of a streak.':'';
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
-  draw(); setInterval(draw,30000);
+  window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
 })();
 </script>
 </body>
