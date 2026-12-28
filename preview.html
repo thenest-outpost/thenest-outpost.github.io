@@ -133,15 +133,18 @@ main{max-width:980px;gap:44px}
 .oa-three li{background:rgba(255,255,255,.04);border-radius:18px;padding:14px 16px;font-size:.95rem;display:flex;gap:12px;align-items:flex-start}
 .oa-three li i{font:400 1.5rem "Saira Stencil One",var(--display);color:var(--amber);font-style:normal;line-height:1}
 .oa-three small{display:block;color:var(--muted);margin-top:3px}
-/* lose the boxes-in-boxes */
+/* header: the hive name leads */
 body .top{border-top:0!important;padding-top:0!important}
 body .top::before{content:"";flex-basis:100%;height:6px;border-radius:99px;background:repeating-linear-gradient(-45deg,#ffb41f 0 12px,transparent 12px 24px);opacity:.8}
+body .top h1{font-size:clamp(2.2rem,6vw,3.4rem)!important;line-height:1.05}
+/* lose the boxes-in-boxes */
 body .grp{border:0!important;background:none!important;padding:0!important;flex:1 1 280px}
+body .grp.wide{flex-basis:100%}
 body .grp h2{margin-bottom:10px}
+body .grp .lcd{flex:1 1 140px}
 body .lcd{border-radius:18px;border-color:transparent}
 body .today{border:0;background:none;overflow:visible}
 body .today .bar{border-bottom:0;padding:0 0 12px}
-body .cols{background:none;gap:12px}
 body .blk{border-radius:18px;padding:16px 18px}
 body .tile{border:0!important;border-radius:22px!important;background:linear-gradient(160deg,#2a2819,#1c1a13)!important;padding:20px!important;transition:transform .15s ease}
 body a.tile:hover{transform:translateY(-3px)}
@@ -151,6 +154,22 @@ body .tabs{border-bottom:0;padding-bottom:0}
 body .tabs button{border-radius:99px!important;border-color:transparent}
 body .group h2{font-size:1.35rem!important}
 .crew figure,.frame{border-radius:22px!important}
+/* phase strip, left to right like the in-game one */
+.phasebar{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.phasebar li{flex:1 1 0;min-width:170px;align-items:flex-start;text-align:left;padding:12px 16px;border-radius:16px;color:var(--muted);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px;position:relative}
+.phasebar li .nm{display:flex;gap:8px;align-items:center;font-size:.98rem;white-space:nowrap}
+.phasebar li .nm b{font-family:var(--display);font-weight:700}
+.phasebar li .st{font-size:.8rem;font-variant-numeric:tabular-nums}
+.phasebar li.done{color:var(--ink);opacity:.7}
+.phasebar li.now{color:var(--ink);background:linear-gradient(180deg,rgba(255,180,31,.2),rgba(255,180,31,.05));box-shadow:inset 0 -3px 0 var(--amber)}
+.phasebar li.now .st{color:var(--amber);font-size:.9rem}
+.phasebar li.now .st b{font-family:var(--display)}
+.phasebar li svg{flex:none}
+.phaseinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.phaseinfo .blk{background:var(--panel)}
+.phaseinfo h3{font-size:.98rem;margin:0 0 6px}
+.phaseinfo p{margin:0;font-size:.92rem}
+.phaseinfo .tm{font-family:var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
 /* lanes */
 body[data-lane="new"] .deck .grp.green,body[data-lane="new"] .deck .grp.pale{display:none}
 body[data-lane="new"] #v-winter>section:nth-of-type(3){display:none}
@@ -183,9 +202,9 @@ body[data-lane="sweat"] .oa-three{display:none}
 </style>
 <header class="top">
   <div>
-    <h1>The Nest</h1>
-    <!-- HIVE NAME: replace the text inside the next line when the hive has a name. -->
-    <div class="hivetag" id="hiveName">Hive designation: pending</div>
+    <!-- HIVE NAME: the big line. Change the text here when the name is final. -->
+    <h1 id="hiveName">The Nest Outpost</h1>
+    <div class="hivetag">Hive name: working title</div>
     <p>A crew outpost for Once Human: live server clocks, tools, guides, and whatever the crew gets up to.</p>
   </div>
   <div class="now" aria-label="Your local time">
@@ -208,16 +227,17 @@ body[data-lane="sweat"] .oa-three{display:none}
   <ul class="oa-three" id="three"></ul>
 </section>
 <section class="deck" aria-label="Server countdowns">
-  <div class="grp amber"><h2>Happening on our server</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
-    <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
+  <div class="grp green wide"><h2>Resets</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
+    <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
+    <div class="lcd"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
+    <div class="lcd"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+  </div></div>
+  <div class="grp amber"><h2>Our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
     <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
-  </div></div>
-  <div class="grp green"><h2>Resets</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
-    <div class="lcd"><div class="d" data-lcd="weekly">--:--:--</div><div class="t">Commission board</div><div class="w">Likely</div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
   </div></div>
   <div class="grp pale"><h2>Elsewhere</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
@@ -289,20 +309,10 @@ body[data-lane="sweat"] .oa-three{display:none}
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream servers</div><div class="w" data-when="dream"></div></div>
   </section>
   <section class="today">
-    <div class="bar"><h2>Today in Once Human</h2><span class="pill">Way of Winter</span><span class="tz" data-tz>Time zone: yours</span></div>
-    <div class="cols">
-      <div class="blk"><h3>Current phase</h3><p class="gold">Phase II: Scattered Ash</p></div>
-      <div class="blk"><h3>Now open</h3><p class="gold">Pro-mode Dungeons and Securement Silos (Nightmare)</p></div>
-      
-      
-      
-      
-      
-      <div class="blk"><h3>Market Bounties</h3><p class="dim">Free refreshes come back at the daily reset.</p></div>
-      <div class="blk"><h3>Unknown Rift</h3><p><span class="gold">Solo PvE challenge event</span> <span class="dim">Starts with the Dec 30 update, runs through Feb 16, 2027.</span></p></div>
-      <div class="blk wide" id="pnBlk" hidden><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
-      <div class="blk wide"><h3>Phases</h3><ul><li><span>01 Arctic Domain</span><span class="dim">Done</span></li><li><span>02 Scattered Ash</span><span>Now</span></li><li><span>03 A Glimmer of Hope</span><span class="dim">Starts <i style="font-style:normal" data-when="phase2"></i></span></li><li><span>04 Break of Dawn</span><span class="dim">Locked, date not shown yet</span></li></ul></div>
-    </div>
+    <div class="bar"><h2>Our server</h2><span class="pill" id="scName">The Way of Winter</span><span class="tz" data-tz>Time zone: yours</span></div>
+    <ol class="phasebar" id="phasebar" aria-label="Phases"></ol>
+    <div class="phaseinfo" id="phaseinfo"></div>
+    <div class="blk" id="pnBlk" hidden style="margin-top:12px"><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
   </section>
   <style>
   /* Bulletin board: sits right under the Today panel. */
@@ -543,7 +553,13 @@ const OPEN={
   half:()=>nextEast(e=>e.d===1||e.d===15,8)
 };
 const OPENTXT={sat:'Every Saturday',tuesat:'Tue and Sat',half:'1st and 15th'};
+const utcNext=hs=>{const d=new Date(),base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),c=[];for(const dd of [0,1])for(const h of hs)c.push(base+dd*DAY+h*3600000);return c.filter(t=>t>Date.now()).sort((a,b)=>a-b)[0];};
+const utcWeekly=(wd,h)=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)+((wd-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;};
 const clocks=[
+  {key:'wkreset',box:'resets',name:'Weekly reset',next:()=>utcWeekly(1,13),span:7*DAY,tag:'Mondays 13:00 UTC'},
+  {key:'devbox',box:'resets',name:'Deviation box reset',next:()=>utcNext([7]),span:DAY,tag:'Daily 07:00 UTC'},
+  {key:'loot',box:'resets',name:'Loot reset',next:()=>utcNext([0,4,8,12,16,20]),span:4*3600000,tag:'Every 4 hours'},
+  {key:'med',box:'resets',name:'Med bag reset',next:()=>utcNext([7,19]),span:12*3600000,tag:'07:00 and 19:00 UTC'},
   {key:'weather',box:'live',name:'Extreme weather arrives',at:1798552800000,span:7*DAY,tag:'One-time'},
   {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
   {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
@@ -763,18 +779,55 @@ draw(); setInterval(draw,1000);
 })();
 </script>
 <script>
-/* PREVIEW: the "right now" strip. The briefing is assembled by the page from its own clocks. */
+/* PREVIEW: the "right now" strip, and the phase strip. Each scenario lists its own phases and its own extras. */
 (function(){
+  const SCEN={
+    winter:{name:'The Way of Winter',now:1,endKey:'phase2',
+      phases:['Arctic Domain','Scattered Ash','A Glimmer of Hope','Break of Dawn'],
+      info:[
+        {h:'Now open',t:'Pro-mode Dungeons and Securement Silos (Nightmare)',gold:true},
+        {h:'Extreme weather',key:'weather',pre:'Rolls in ',post:'Thermal Towers keep you alive.'},
+        {h:'Market Bounties',t:'Free refreshes come back at the daily reset.'},
+        {h:'Unknown Rift',t:'Solo PvE challenge event. Starts with the Dec 30 update, runs through Feb 16, 2027.'}
+      ]}
+  };
+  const SC=SCEN.winter;
   const QUIPS=['Hydrate. The Dream Zones are not going anywhere.','Somebody feed the Deviants.','If it glows, do not lick it.','Sell your junk before the vendor forgets you.','Stay warm out there, the cold is not kidding.','Go be useful. Or at least be loud.','Check your ammo before you check your ego.'];
+  const LOCK='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>';
   function part(h){return h<5?'Late one':h<12?'Morning':h<17?'Afternoon':'Evening';}
   function b(t){const e=document.createElement('b'); e.textContent=t; return e;}
   function say(el,bits){el.replaceChildren(); bits.forEach(x=>el.append(typeof x==='string'?document.createTextNode(x):x));}
+  const left=k=>byKey[k].target-Date.now();
+  function phases(){
+    const ol=$('phasebar'); ol.replaceChildren();
+    SC.phases.forEach((n,i)=>{
+      const li=document.createElement('li'), nm=mk('span','nm'), st=mk('span','st');
+      const num=b(String(i+1).padStart(2,'0'));
+      if(i>SC.now){li.className='lock'; nm.insertAdjacentHTML('beforeend',LOCK);}
+      nm.append(num,document.createTextNode(n));
+      if(i<SC.now){li.className='done'; st.textContent='Done';}
+      else if(i===SC.now){li.className='now'; li.setAttribute('aria-current','step');
+        const l=left(SC.endKey);
+        if(l>0) say(st,['Ends in ',b(short(l)),' \u00b7 '+fmtWhen.format(byKey[SC.endKey].target)]); else st.textContent='Wrapping up';}
+      else st.textContent=i===SC.now+1&&left(SC.endKey)>0?'Opens '+fmtWhen.format(byKey[SC.endKey].target):'Locked';
+      li.append(nm,st); ol.appendChild(li);
+    });
+    const box=$('phaseinfo'); box.replaceChildren();
+    SC.info.forEach(it=>{
+      if(it.key&&left(it.key)<=0) return;
+      const d=mk('div','blk'), p=document.createElement('p');
+      d.appendChild(mk('h3','',it.h));
+      if(it.key){p.append(document.createTextNode(it.pre),mk('span','tm',short(left(it.key))),document.createTextNode(' \u00b7 '+fmtWhen.format(byKey[it.key].target)+'. '),mk('span','dim',it.post||''));}
+      else{p.textContent=it.t; p.className=it.gold?'gold':'dim';}
+      d.appendChild(p); box.appendChild(d);
+    });
+  }
   function tick(){
-    const now=Date.now(), d=new Date(now), left=k=>byKey[k].target-now;
+    const d=new Date();
     $('oaTime').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' your time';
     const bits=[part(d.getHours())+', Metas. Daily reset lands in ',b(short(left('daily'))),'.'];
-    if(left('weather')>0) bits.push(' Extreme weather rolls in ',b(short(left('weather'))),' from now.');
-    if(left('phase2')>0) bits.push(' Phase II wraps in ',b(short(left('phase2'))),'.');
+    SC.info.forEach(it=>{ if(it.key&&left(it.key)>0) bits.push(' '+it.h+' '+it.pre.toLowerCase(),b(short(left(it.key))),' from now.'); });
+    if(left(SC.endKey)>0) bits.push(' Phase '+(SC.now+1)+' wraps in ',b(short(left(SC.endKey))),'.');
     if(left('maint')>0&&left('maint')<3*DAY) bits.push(' Servers go down for maintenance in ',b(short(left('maint'))),'.');
     if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
     bits.push(' '+QUIPS[d.getDay()]);
@@ -785,10 +838,12 @@ draw(); setInterval(draw,1000);
       ['3','Sell up to your vendor cap','Before the vendor reset, '+fmtWhen.format(byKey.vendor.target)+'.']];
     const ul=$('three'); ul.replaceChildren();
     three.forEach(([n,t,sub])=>{const li=document.createElement('li'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); i.textContent=n; w.textContent=t; sm.textContent=sub; w.appendChild(sm); li.append(i,w); ul.appendChild(li);});
+    phases();
   }
   function lane(v){document.body.dataset.lane=v; document.querySelectorAll('.lane button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lane===v))); try{localStorage.setItem('nest-lane',v);}catch(e){}}
   document.querySelectorAll('.lane button').forEach(x=>x.addEventListener('click',()=>lane(x.dataset.lane)));
   let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
+  $('scName').textContent=SC.name;
   lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000);
 })();
 </script>
