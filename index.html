@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Nest</title>
 <meta name="description" content="A crew outpost for Once Human: live server clocks, announcements, tools and guides. Unofficial fan page.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Nest">
+<meta property="og:title" content="The Nest: a crew outpost for Once Human">
+<meta property="og:description" content="Live server clocks, announcements, tools and guides for the crew. Unofficial fan page.">
+<meta property="og:url" content="https://thenest-outpost.github.io/">
+<meta property="og:image" content="https://thenest-outpost.github.io/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb41f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312110c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffb41f' stroke-width='6'/%3E%3Cpath d='M32 32V18M32 32l10 6' stroke='%23eee5cf' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A page of live countdown clocks for the game Once Human, with a tab per scenario. A compact Today panel and round ticking dials count down to in-game events, phase changes, new server openings and resets in the viewer's own time zone. Dark slate look with teal clock rings, like a raid timer board or a game site's daily panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Figtree:wght@400;600&family=Orbitron:wght@700&family=Saira+Stencil+One&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -145,6 +156,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
     <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
     <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
+    <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
   </div></div>
   <div class="grp green"><h2>Resets</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
@@ -232,6 +244,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
       
       <div class="blk"><h3>Market Bounties</h3><p class="dim">Free refreshes come back at the daily reset.</p></div>
       <div class="blk"><h3>Unknown Rift</h3><p><span class="gold">Solo PvE challenge event</span> <span class="dim">Starts with the Dec 30 update, runs through Feb 16, 2027.</span></p></div>
+      <div class="blk wide" id="pnBlk" hidden><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
       <div class="blk wide"><h3>Phases</h3><ul><li><span>01 Arctic Domain</span><span class="dim">Done</span></li><li><span>02 Scattered Ash</span><span>Now</span></li><li><span>03 A Glimmer of Hope</span><span class="dim">Starts <i style="font-style:normal" data-when="phase2"></i></span></li><li><span>04 Break of Dawn</span><span class="dim">Locked, date not shown yet</span></li></ul></div>
     </div>
   </section>
@@ -662,6 +675,23 @@ draw(); setInterval(draw,1000);
     });
     note.textContent=ps.length?'News from the devs and from the hive, newest first.':'Nothing posted yet.';
   }
+  let evs=[];
+  function setEvents(list){evs=list.filter(e=>e&&+e.start).sort((a,b)=>a.start-b.start); tick();}
+  function tick(){
+    const now=Date.now(), e=evs.find(x=>(+x.end||(+x.start+3*3600000))>now);
+    $('pnLcd').hidden=!e; $('pnBlk').hidden=!e;
+    if(!e) return;
+    const left=+e.start-now;
+    if(left<=0) $('pnD').textContent='LIVE NOW';
+    else{const t=Math.floor(left/1000), dd=Math.floor(t/86400), hh=Math.floor(t%86400/3600), mm=Math.floor(t%3600/60), ss=t%60;
+      $('pnD').textContent=dd>0 ? dd+'d '+pad(hh)+':'+pad(mm) : pad(hh)+':'+pad(mm)+':'+pad(ss);}
+    $('pnW').textContent=fmtWhen.format(+e.start);
+    $('pnName').textContent=String(e.name||'Play night');
+    const bits=[fmtWhen.format(+e.start)]; if(e.where) bits.push(String(e.where)); if(+e.going>0) bits.push(e.going+' going');
+    $('pnInfo').textContent=bits.join(' \u00b7 ');
+    $('pnDesc').textContent=String(e.desc||''); $('pnDesc').hidden=!e.desc;
+  }
+  setInterval(tick,1000);
   async function load(){
     try{
       const r=await fetch('announcements.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});
@@ -669,7 +699,7 @@ draw(); setInterval(draw,1000);
       const txt=await r.text();
       if(txt===last) return;
       const d=JSON.parse(txt);
-      last=txt; render(Array.isArray(d.posts)?d.posts:[]);
+      last=txt; render(Array.isArray(d.posts)?d.posts:[]); setEvents(Array.isArray(d.events)?d.events:[]);
     }catch(e){ if(!last) note.textContent='Announcements cannot be reached right now.'; }
   }
   load(); setInterval(load,120000);
