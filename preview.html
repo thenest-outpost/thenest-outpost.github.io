@@ -357,9 +357,17 @@ body[data-lane="sweat"] .oa-three{display:none}
   </style>
   <section class="group">
     <h2>Do this before the reset</h2>
-    <div class="two" style="margin-top:12px">
-      <div class="box yes"><h3>Today</h3><ul><li>Use your Market Bounties free refreshes.</li></ul></div>
-      <div class="box yes"><h3>This week</h3><ul><li>Finish any 5 commissions to claim the board.</li><li>Sell up to your vendor cap before the Tuesday vendor reset.</li></ul></div>
+    <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Your ticks stay on this device only.</p>
+    <div class="ck" id="ck">
+      <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0/3</b></div>
+      <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
+      <div class="two ck-lists">
+        <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3>
+          <label class="ck-i"><input type="checkbox" data-ck="bounties" data-per="day"><span>Use your Market Bounties free refreshes.</span></label></div>
+        <div class="box yes"><h3>This week</h3>
+          <label class="ck-i"><input type="checkbox" data-ck="commissions" data-per="week"><span>Finish any 5 commissions to claim the board. <em>Clears Monday.</em></span></label>
+          <label class="ck-i"><input type="checkbox" data-ck="vendor" data-per="vendor"><span>Sell up to your vendor cap before the vendor reset. <em>Clears Tuesday.</em></span></label></div>
+      </div>
     </div>
   </section>
   <section class="group">
@@ -476,6 +484,28 @@ body[data-lane="sweat"] .oa-three{display:none}
 .box.no{border-left:4px solid var(--pvp)}
 .box.maybe{border-left:4px dashed var(--amber)}
 .foot{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;margin:0}
+
+/* Reset checklist: ticks live in this browser and clear at each reset. */
+.ck{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:center}
+.ck-lists{grid-column:1/-1}
+.ck-ring{position:relative;width:76px;height:76px}
+.ck-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ck-ring circle{fill:none;stroke:var(--line);stroke-width:7}
+.ck-ring #ckArc{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .5s ease}
+.ck-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ck.all .ck-ring #ckArc{stroke:var(--amber)}
+.ck-side p{margin:0}
+#ckSay{font-size:1rem}
+.ck-streak{color:var(--muted);font-size:.85rem;margin-top:2px!important}
+.ck-i{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:.95rem}
+.ck-i:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.ck-i input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.ck-i input::after{content:"";width:10px;height:6px;border:solid var(--bg);border-width:0 0 3px 3px;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .15s}
+.ck-i input:checked{background:var(--teal);border-color:var(--teal)}
+.ck-i input:checked::after{transform:rotate(-45deg) scale(1)}
+.ck-i input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.ck-i input:checked+span{color:var(--muted);text-decoration:line-through}
+.ck-i em{font-style:normal;color:var(--muted);font-size:.8rem;white-space:nowrap;text-decoration:none;display:inline-block}
 </style>
 <div class="view" id="v-guides" hidden>
   <section class="group">
@@ -845,6 +875,41 @@ draw(); setInterval(draw,1000);
   let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
   $('scName').textContent=SC.name;
   lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000);
+})();
+</script>
+<script>
+(function(){
+  /* Reset checklist. A tick is stored with the start of its reset period, so it reads as unticked once that period rolls over. */
+  const root=document.getElementById('ck'); if(!root) return;
+  const DAY=864e5, KEY='nest-ticks', SKEY='nest-streak';
+  const dayStart=(t)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(s>t)s-=DAY;return s;};
+  const weekStart=(t,wd,h)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-((d.getUTCDay()-wd+7)%7)*DAY;if(s>t)s-=7*DAY;return s;};
+  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,2,6)};
+  const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
+  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const boxes=[...root.querySelectorAll('input[data-ck]')];
+  const lines=[
+    ['Nothing ticked yet. The reset is not going to wait for you.','Zero for three. Bold strategy.','The list is short. Suspiciously doable.'],
+    ['One down. Do not get cocky.','A start. Wren has noted it.'],
+    ['Two down. One job left between you and smug.','So close you can smell the reset.'],
+    ['All done. Go touch grass, or shoot something, your call.','Clean sweep. The outpost is proud, and slightly surprised.']
+  ];
+  let last=-1;
+  function draw(){
+    const now=Date.now(), ticks=read(KEY); let n=0;
+    boxes.forEach(b=>{const on=ticks[b.dataset.ck]===start[b.dataset.per](now); b.checked=on; if(on)n++;});
+    document.getElementById('ckArc').style.strokeDasharray=(n/boxes.length*100)+' 100';
+    document.getElementById('ckNum').textContent=n+'/'+boxes.length;
+    root.classList.toggle('all',n===boxes.length);
+    if(n!==last){const set=lines[Math.round(n/boxes.length*3)]; document.getElementById('ckSay').textContent=set[Math.floor(now/DAY)%set.length]; last=n;}
+    /* Streak: days in a row with every daily item ticked. */
+    const st=read(SKEY), today=dayStart(now), daily=boxes.filter(b=>b.dataset.per==='day');
+    if(daily.every(b=>b.checked) && st.last!==today){st.count=(st.last===today-DAY?(st.count||0):0)+1; st.last=today; write(SKEY,st);}
+    const live=st.last===today||st.last===today-DAY?st.count||0:0;
+    document.getElementById('ckStreak').textContent=live>1?live+' days in a row on the dailies.':live===1?'Day one of a streak.':'';
+  }
+  root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
+  draw(); setInterval(draw,30000);
 })();
 </script>
 </body>
