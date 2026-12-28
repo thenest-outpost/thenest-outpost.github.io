@@ -118,6 +118,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
 <style>
 .top{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .top h1{font-size:2rem;letter-spacing:.02em}
+.hivetag{display:inline-block;margin-top:8px;font:600 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);padding:3px 12px}
 .top p{margin:6px 0 0;color:var(--muted);max-width:52ch}
 .now{display:flex;align-items:center;gap:14px}
 .now svg{width:84px;height:84px}
@@ -137,6 +138,8 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
 <header class="top">
   <div>
     <h1>The Nest</h1>
+    <!-- HIVE NAME: replace the text inside the next line when the hive has a name. -->
+    <div class="hivetag" id="hiveName">Hive designation: pending</div>
     <p>A crew outpost for Once Human: live server clocks, tools, guides, and whatever the crew gets up to.</p>
   </div>
   <div class="now" aria-label="Your local time">
