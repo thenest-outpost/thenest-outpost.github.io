@@ -172,7 +172,6 @@ body .group h2{font-size:1.35rem!important}
 .phaseinfo .tm{font-family:var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
 /* lanes */
 body[data-lane="new"] .deck .grp.green,body[data-lane="new"] .deck .grp.pale{display:none}
-body[data-lane="new"] #v-winter>section:nth-of-type(3){display:none}
 body[data-lane="sweat"] .oa-three{display:none}
 @media (prefers-reduced-motion:reduce){.oa-dot{animation:none}}
 </style>
@@ -243,6 +242,18 @@ body[data-lane="sweat"] .oa-three{display:none}
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
     <div class="lcd"><div class="d" data-now>--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
   </div></div>
+</section>
+<section class="group" id="todo" aria-label="Reset checklist">
+  <h2>Do this before the reset</h2>
+  <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Your ticks stay on this device only.</p>
+  <div class="ck" id="ck">
+    <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
+    <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
+    <div class="two ck-lists">
+      <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3><div id="ckDay"></div></div>
+      <div class="box yes"><h3>This week</h3><div id="ckWeek"></div></div>
+    </div>
+  </div>
 </section>
 <section class="lcds big" hidden>
   <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
@@ -355,18 +366,6 @@ body[data-lane="sweat"] .oa-three{display:none}
   .frame{border:2px dashed var(--line);border-radius:14px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:var(--muted);font-size:.92rem}
   .frame b{color:var(--ink);font-family:var(--display);font-size:1.05rem}
   </style>
-  <section class="group">
-    <h2>Do this before the reset</h2>
-    <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Your ticks stay on this device only.</p>
-    <div class="ck" id="ck">
-      <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
-      <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
-      <div class="two ck-lists">
-        <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3><div id="ckDay"></div></div>
-        <div class="box yes"><h3>This week</h3><div id="ckWeek"></div></div>
-      </div>
-    </div>
-  </section>
   <section class="group">
     <h2>Tools</h2>
     <p class="note">The best current place for each job, with our short take.</p>
