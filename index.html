@@ -144,11 +144,12 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
   <div class="grp amber"><h2>Happening on our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
     <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
+    <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
   </div></div>
   <div class="grp green"><h2>Resets</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
     <div class="lcd"><div class="d" data-lcd="weekly">--:--:--</div><div class="t">Commission board</div><div class="w">Likely</div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor limit</div><div class="w">One character's timer</div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
   </div></div>
   <div class="grp pale"><h2>Elsewhere</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
@@ -279,7 +280,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
     <h2>Do this before the reset</h2>
     <div class="two" style="margin-top:12px">
       <div class="box yes"><h3>Today</h3><ul><li>Use your Market Bounties free refreshes.</li></ul></div>
-      <div class="box yes"><h3>This week</h3><ul><li>Finish any 5 commissions to claim the board.</li><li>Sell up to your vendor cap before your cooldown refreshes.</li></ul></div>
+      <div class="box yes"><h3>This week</h3><ul><li>Finish any 5 commissions to claim the board.</li><li>Sell up to your vendor cap before the Tuesday vendor reset.</li></ul></div>
     </div>
   </section>
   <section class="group">
@@ -311,7 +312,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
   </section>
   <section class="group">
     <h2>Resets</h2>
-    <p class="note">The daily reset is set to 13:00 UTC for North America servers, matching the <a href="https://doomeris.com/once-human/timers/">Doomeris timers</a>. That is 8 AM Eastern in winter and 9 AM in summer. The commission board unlocks every 7 days and is assumed to flip with the phase. The vendor limit comes from one character's cooldown and may be personal.</p>
+    <p class="note">The daily reset is set to 13:00 UTC for North America servers, matching the <a href="https://doomeris.com/once-human/timers/">Doomeris timers</a>. That is 8 AM Eastern in winter and 9 AM in summer. The commission board unlocks every 7 days and is assumed to flip with the phase. The vendor reset is Tuesdays at 06:00 UTC and maintenance is every other Wednesday at 3 PM Pacific for about two hours, both from the same source.</p>
     <div class="wall" id="resets"></div>
   </section>
 </div>
@@ -412,7 +413,7 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
     <p class="note">The short list worth doing before each clock runs out.</p>
     <div class="two">
       <div class="box yes"><h3>Every day</h3><ul><li>Market Bounties: use your free refreshes. They come back at the daily reset.</li></ul></div>
-      <div class="box yes"><h3>Every week</h3><ul><li>Commission board: finish any 5 to claim the whole board. A new board unlocks every 7 days.</li><li>Vendor selling limit: sell up to your cap before your own cooldown refreshes.</li></ul></div>
+      <div class="box yes"><h3>Every week</h3><ul><li>Commission board: finish any 5 to claim the whole board. A new board unlocks every 7 days.</li><li>Vendor selling limit: sell up to your cap before the vendor reset, Tuesdays at 06:00 UTC.</li></ul></div>
     </div>
   </section>
   <section class="group">
@@ -478,7 +479,8 @@ const clocks=[
   {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
   {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
   {key:'weekly',box:'resets',name:'Next commission board',next:()=>nextEast(e=>e.wd==='Sat',6),span:7*DAY,tag:'Every 7 days, likely',sample:true},
-  {key:'vendor',box:'resets',name:'Vendor selling limit',next:()=>{let t=1798844400000; while(t<=Date.now()) t+=7*DAY; return t;},span:7*DAY,tag:'One character, may differ',sample:true},
+  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),6)+((2-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Tuesdays 06:00 UTC'},
+  {key:'maint',box:'live',name:'Next maintenance',next:()=>{let t=Date.UTC(2026,11,30,23);while(t+2*3600000<=Date.now())t+=14*DAY;return t;},span:14*DAY,tag:'Every other Wednesday'},
   {key:'dream',box:'dreamDials',name:'Next Endless Dream servers',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
   {key:'s-dream',box:'servers',name:'Endless Dream',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
   {key:'s-isles',box:'servers',name:'Isles of Abyss',next:OPEN.tuesat,span:4*DAY,tag:OPENTXT.tuesat},
