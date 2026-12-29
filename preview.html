@@ -298,7 +298,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
   <button role="tab" data-view="scenarios" aria-selected="false">All scenarios<small>Openings and one-liners</small></button>
   <button role="tab" data-view="guides" aria-selected="false">Guides<small>New here? Start with this</small></button>
 </nav>
-<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot and med bags first, and a taller Tools rail. <a href="./">The live dashboard</a> is unchanged.</p>
+<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot reset first (med bags and deviation boxes removed), and a taller Tools rail. <a href="./">The live dashboard</a> is unchanged.</p>
 <section class="onair" aria-label="Right now">
   <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
     <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
@@ -310,9 +310,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
     <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
     <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
-    <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
-    <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
-    <div class="lcd lead"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+    <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w">Crates and tech</div><div class="w" data-when="loot"></div></div>
   </div></div>
   <div class="grp amber"><h2>Our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
