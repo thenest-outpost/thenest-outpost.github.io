@@ -355,7 +355,7 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
   <div class="grp green wide"><h2>Resets</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
     <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w">Sell for Energy Links</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w">Sell for Energy Links. Our server only</div><div class="w" data-when="vendor"></div></div>
     <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w">Crates and tech</div><div class="w" data-when="loot"></div></div>
   </div></div>
   <div class="grp amber"><h2>Our server</h2><div class="row">
@@ -917,7 +917,7 @@ const clocks=[
   {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
   {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
   {key:'weekly',box:'resets',name:'Next commission board',next:()=>nextEast(e=>e.wd==='Sat',6),span:7*DAY,tag:'Every 7 days, likely',sample:true},
-  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),23)+((5-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Fridays 23:00 UTC, read off our vendor Dec 29'},
+  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),23)+((5-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Fridays 23:00 UTC on our Way of Winter server (read off the vendor Dec 29). The day is per server: the permanent server read Monday 23:00 UTC. Re-read it after the move to Endless Dream.'},
   {key:'maint',box:'live',name:'Next maintenance',next:()=>{let t=Date.UTC(2026,11,30,23);while(t+2*3600000<=Date.now())t+=14*DAY;return t;},span:14*DAY,tag:'Every other Wednesday'},
   {key:'dream',box:'dreamDials',name:'Next Endless Dream servers',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
   {key:'s-dream',box:'servers',name:'Endless Dream',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
@@ -1230,7 +1230,7 @@ draw(); setInterval(draw,1000);
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
     newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
-  const CLEARS={week:'Clears Monday.',vendor:'Clears Friday.'};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Friday on our server.'};
   /* Each player's own edits: items they added and hive items they hid. Kept in this browser only. */
   const MKEY='nest-mine';
   const mine=()=>{const m=read(MKEY); return {items:Array.isArray(m.items)?m.items:[], hidden:Array.isArray(m.hidden)?m.hidden:[]};};
