@@ -355,7 +355,7 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
   <div class="grp green wide"><h2>Resets</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
     <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w">Sell for Energy Links. Our server only</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w">Sell for Energy Links</div><div class="w" data-when="vendor"></div></div>
     <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w">Crates and tech</div><div class="w" data-when="loot"></div></div>
   </div></div>
   <div class="grp amber"><h2>Our server</h2><div class="row">
@@ -369,7 +369,7 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
     <div class="row" id="myRow"></div>
     <form class="my-add" id="myAdd" autocomplete="off">
       <input id="myName" type="text" maxlength="28" placeholder="Oven, event, respawn..." aria-label="Timer name">
-      <input id="myDur" type="text" inputmode="numeric" maxlength="8" placeholder="min or 1:30" aria-label="How long: minutes, or hours:minutes">
+      <input id="myDur" type="text" inputmode="numeric" maxlength="8" placeholder="5 or 3:30" title="5 = five minutes. 3:30 = three minutes thirty seconds. 1:30:00 or 1h30m for hours." aria-label="How long: minutes, or minutes:seconds">
       <button type="submit">Start</button>
       <span class="my-quick" role="group" aria-label="Quick start"><button type="button" data-min="5">5m</button><button type="button" data-min="15">15m</button><button type="button" data-min="30">30m</button><button type="button" data-min="60">1h</button></span>
       <button type="button" class="my-snd" id="mySnd" aria-pressed="true">Sound on</button>
@@ -1230,7 +1230,7 @@ draw(); setInterval(draw,1000);
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
     newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
-  const CLEARS={week:'Clears Monday.',vendor:'Clears Friday on our server.'};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Friday.'};
   /* Each player's own edits: items they added and hive items they hid. Kept in this browser only. */
   const MKEY='nest-mine';
   const mine=()=>{const m=read(MKEY); return {items:Array.isArray(m.items)?m.items:[], hidden:Array.isArray(m.hidden)?m.hidden:[]};};
@@ -1464,10 +1464,11 @@ draw(); setInterval(draw,1000);
   const write=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
   let list=read(), sound=true; try{sound=localStorage.getItem(SND)!=='off';}catch(e){}
   const fmtT=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
-  /* "15" = minutes, "1:30" = hours:minutes, "1h30m", "45s", "90m" */
+  /* "15" = minutes, "3:30" = minutes:seconds, "1:30:00" = hours:minutes:seconds, "1h30m", "45s", "90m" */
   function parse(t){
     t=String(t||'').trim().toLowerCase(); if(!t) return 0;
-    let m=t.match(/^(\d{1,3}):(\d{1,2})$/); if(m) return (+m[1]*60+ +m[2])*60000;
+    let m=t.match(/^(\d{1,3}):(\d{1,2})$/); if(m) return (+m[1]*60+ +m[2])*1000;
+    m=t.match(/^(\d{1,2}):(\d{1,2}):(\d{1,2})$/); if(m) return (+m[1]*3600+ +m[2]*60+ +m[3])*1000;
     if(/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t)*60000);
     let ms=0, any=false; t.replace(/(\d+(?:\.\d+)?)\s*(h|m|s)/g,(_,n,u)=>{any=true; ms+=parseFloat(n)*(u==='h'?3600000:u==='m'?60000:1000);});
     return any?Math.round(ms):0;
