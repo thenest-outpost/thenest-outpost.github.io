@@ -202,17 +202,101 @@ div.rl{opacity:.8}
 body[data-lane="new"] .deck .grp.green{display:block!important;order:2;flex:2 1 280px}
 body[data-lane="new"] .deck .grp.amber{order:1;flex:1 1 140px}
 body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
+/* Layout round 4 (Dec 29): your time chip top right, loot + med bags lead, rail runs down to the timers, personal timers. */
+.deck{position:relative}
+.mytime{position:absolute;top:-6px;right:0;display:flex;align-items:baseline;gap:8px;padding:3px 12px;border-radius:99px;background:#0c0a07;box-shadow:inset 0 0 10px rgba(0,0,0,.8)}
+.mytime span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mytime b{font-family:"Orbitron",ui-monospace,monospace;font-size:.92rem;color:#e9e2d0;text-shadow:0 0 8px rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+.mytime i{font-style:normal;font-size:.66rem;color:var(--muted)}
+.deck .grp .lcd.lead{order:-1}
+.deck .grp.mine{order:3}
+.grp.mine .lcd{border-color:#16323a;flex:0 1 190px}
+.grp.mine .lcd .d{color:#6fd6ff;text-shadow:0 0 9px rgba(80,200,255,.55),0 0 2px #c9f1ff}
+.my-hint{font-weight:400;letter-spacing:.04em;text-transform:none;opacity:.7;margin-left:6px}
+.grp.mine .row:empty{display:none}
+.grp.mine .row{margin-bottom:10px}
+.my-t .x,.my-t .r{position:absolute;top:4px;z-index:1;width:24px;height:24px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;opacity:.5}
+.my-t .x{right:4px}.my-t .r{left:4px}
+.my-t:hover .x,.my-t:hover .r,.my-t .x:focus-visible,.my-t .r:focus-visible{opacity:1}
+.my-t .x:hover{color:var(--pvp)}.my-t .r:hover{color:#6fd6ff}
+.my-t .x:focus-visible,.my-t .r:focus-visible{outline:2px solid var(--amber)}
+.my-t.done{border-color:#6fd6ff!important;animation:myDone 1s steps(2) infinite}
+.my-t.done .d{color:#fff!important}
+@keyframes myDone{50%{box-shadow:inset 0 0 18px rgba(0,0,0,.85),0 0 0 2px rgba(111,214,255,.55)}}
+/* Round 6 (Dec 29): feedback strip, Next stop in both lanes, pop-out timers. */
+.fb{border-radius:22px;padding:18px 22px;background:linear-gradient(160deg,#2a2819,#1c1a13);border-left:4px solid var(--amber)}
+.fb h2{font-size:1.1rem;margin:0 0 6px}
+.fb p{margin:0;color:var(--muted);max-width:70ch}
+.fb b{color:var(--ink)}
+body[data-lane="new"] .deck .grp.pale{display:block!important;order:2;flex:1 1 140px}
+.pop-btn{font:600 .62rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin-left:8px;cursor:pointer;vertical-align:middle}
+.pop-btn:hover{color:var(--ink);border-color:var(--amber)}
+.pop-btn:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.pop-hint{flex:0 0 100%;order:9;margin:0;font-size:.78rem;color:var(--muted)}
+.deck .lcd{cursor:default}
+/* inside the floating window */
+body.popbody{margin:0;padding:8px;min-height:0;background-color:#141209}
+.pop{display:flex;flex-wrap:wrap;gap:8px}
+.pop .pop-i{position:relative;flex:1 1 130px!important;min-width:120px}
+.pop .pop-i .lcd{width:100%;box-sizing:border-box;padding:9px 8px 7px}
+.pop .pop-i:has(.lcd.lead){order:-1}
+.pop .pop-i .lcd .d{font-size:1.12rem}
+.pop .pop-i .lcd .t{font-size:.64rem;margin-top:5px;letter-spacing:.1em}
+.pop .pop-i .lcd .w{font-size:.66rem}
+.pop .pop-rm{position:absolute;top:2px;right:4px;z-index:2;width:22px;height:22px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;opacity:.35}
+.pop .pop-i:hover .pop-rm,.pop .pop-rm:focus-visible{opacity:1}
+.pop-empty{color:var(--muted);font-size:.85rem;padding:10px}
+/* Tools rail, round 5: each button opens its own short list of links (tools.json). */
+.rail-list{display:contents}
+button.rl{font:inherit;text-align:left;background:none;cursor:pointer;width:100%}
+button.rl:hover{background:rgba(255,255,255,.06);border-color:var(--amber)}
+button.rl:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.rl[aria-expanded="true"]{background:rgba(255,180,31,.1);border-color:var(--amber)}
+button.rl .car{margin-left:auto;color:var(--muted);font-size:.8rem;transition:transform .15s}
+button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
+.rl-panel{display:flex;flex-direction:column;gap:2px;margin:0 0 6px 12px;padding-left:10px;border-left:2px solid var(--amber)}
+.rl-panel[hidden]{display:none}
+.rl-panel a,.rl-panel div{display:block;padding:6px 8px;border-radius:10px;font-size:.86rem;line-height:1.25;color:var(--ink);text-decoration:none}
+.rl-panel a:hover{background:rgba(255,255,255,.07)}
+.rl-panel a:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.rl-panel a b{font-weight:600}
+.rl-panel a b::after{content:" \203A";color:var(--amber)}
+.rl-panel div b{font-weight:600;color:var(--muted)}
+.rl-panel small{display:block;font-size:.7rem;color:var(--muted);margin-top:1px}
+.rl-chk{display:block;padding:4px 8px 2px;font-style:normal;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);opacity:.75}
+@media (max-width:900px){.rail.open{flex-wrap:wrap}.rail button.rl{width:auto}.rl-panel{flex:0 0 100%;order:99;margin:6px 0 0;}}
+.ck-chars{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.ck-chars label{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ck-chars select,.ck-chars input,.ck-chars button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px;min-height:36px}
+.ck-chars select{font-weight:600;border-color:var(--amber)}
+.ck-chars button{cursor:pointer;color:var(--muted)}
+.ck-chars button:hover{color:var(--ink)}
+.ck-chars #ckNameForm{display:flex;gap:8px;flex-wrap:wrap}
+.ck-chars #ckNameForm[hidden],.ck-chars [hidden]{display:none}
+.ck-chars #ckNameForm button[type=submit]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+.ck-chars :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.my-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.my-add input,.my-add button{font:inherit;font-size:.86rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px;min-height:36px}
+.my-add #myName{flex:1 1 170px;min-width:0;max-width:260px}
+.my-add #myDur{width:108px}
+.my-add input::placeholder{color:var(--muted);opacity:.7}
+.my-add button{cursor:pointer}
+.my-add button[type=submit]{background:#6fd6ff;border-color:#6fd6ff;color:#06222c;font-weight:600}
+.my-quick{display:flex;gap:4px}
+.my-quick button{padding:6px 9px;color:var(--muted)}
+.my-quick button:hover{color:var(--ink);border-color:#6fd6ff}
+.my-snd{margin-left:auto;background:none!important;border-style:dashed!important;color:var(--muted)!important;font-size:.78rem!important}
+.my-add :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.my-add input.bad{border-color:var(--pvp)}
+@media (max-width:900px){.rail{min-height:0!important}.mytime{position:static;margin-left:auto;order:-1}}
+@media (prefers-reduced-motion:reduce){.my-t.done{animation:none}}
 </style>
 </head>
 <body data-skin="outpost">
 <div class="shell">
 <aside class="rail" aria-label="Tools">
   <h2>Tools</h2>
-  <a class="rl" href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer" title="A fan site with reset timers, mods and pity values, foods, Deviations, hides and a trading board. Some of its calculators are for its Patreon supporters."><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15"/><path d="M24 17v9l6 4M18 6h12M24 6v5"/></svg><span><b>Doomeris</b><small>Opens the Doomeris site</small></span></a>
-  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="The Hidden Gaming Lair interactive map. Ores, crates, riddles, Deviants, and you can save pins per character."><svg viewBox="0 0 48 48"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><span><b>Map</b><small>Opens the map site</small></span></a>
-  <div class="rl" title="Crew bases and loadouts, with what each person would do differently."><svg viewBox="0 0 48 48"><path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-7 5-6-6z"/></svg><span><b>Builds</b><small>In #builds on Discord</small></span></div>
-  <a class="rl" href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer" title="Two parents make a new Deviation with a random mix of their type and traits. Each parent can only be fused once, so pick carefully."><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/></svg><span><b>Deviants and fusion</b><small>Opens a fusion guide</small></span></a>
-  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="Recipe spots are a pin type on the map. Crew favorites get added here as we collect them."><svg viewBox="0 0 48 48"><path d="M8 22h32v6a14 14 0 0 1-14 14h-4A14 14 0 0 1 8 28z"/><path d="M18 14c0-3 3-3 3-6M27 14c0-3 3-3 3-6"/></svg><span><b>Recipes</b><small>Opens the map site</small></span></a>
+  <div class="rail-list" id="railList"></div>
 </aside>
 <main>
 
@@ -271,23 +355,43 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
   <div class="grp green wide"><h2>Resets</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
     <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
-    <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
-    <div class="lcd"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
-    <div class="lcd"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w">Sell for Energy Links</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w">Crates and tech</div><div class="w" data-when="loot"></div></div>
   </div></div>
   <div class="grp amber"><h2>Our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
     <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
   </div></div>
-  <div class="grp pale"><h2>Elsewhere</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
-    <div class="lcd"><div class="d" data-now>--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
+  <div class="grp pale"><h2>Next stop</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w">Where we are headed</div><div class="w" data-when="dream"></div></div>
   </div></div>
+  <div class="grp mine wide" id="myGrp"><h2>Your timers <span class="my-hint">only on this device</span></h2>
+    <div class="row" id="myRow"></div>
+    <form class="my-add" id="myAdd" autocomplete="off">
+      <input id="myName" type="text" maxlength="28" placeholder="Oven, event, respawn..." aria-label="Timer name">
+      <input id="myDur" type="text" inputmode="numeric" maxlength="8" placeholder="min or 1:30" aria-label="How long: minutes, or hours:minutes">
+      <button type="submit">Start</button>
+      <span class="my-quick" role="group" aria-label="Quick start"><button type="button" data-min="5">5m</button><button type="button" data-min="15">15m</button><button type="button" data-min="30">30m</button><button type="button" data-min="60">1h</button></span>
+      <button type="button" class="my-snd" id="mySnd" aria-pressed="true">Sound on</button>
+    </form>
+  </div>
+  <div class="mytime" aria-label="Your local time"><span>Your time</span><b data-now>--:--</b><i data-tzname>Local</i></div>
 </section>
 <section class="group" id="todo" aria-label="Reset checklist">
   <h2>Do this before the reset</h2>
-  <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Make the list yours: add your own, or hide the ones you skip. Your list and ticks stay on this device only.</p>
+  <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Make the list yours: add your own, or hide the ones you skip. Playing alts? Add each character and it keeps its own ticks. Your list, characters and ticks stay on this device only.</p>
+  <div class="ck-chars" id="ckChars">
+    <label for="ckWho">Character</label>
+    <select id="ckWho" aria-label="Whose checklist"></select>
+    <button type="button" id="ckNew">+ Add a character</button>
+    <button type="button" id="ckRen">Rename</button>
+    <button type="button" id="ckDel">Remove</button>
+    <form id="ckNameForm" autocomplete="off" hidden>
+      <input id="ckName" type="text" maxlength="24" placeholder="Character name" aria-label="Character name">
+      <button type="submit">Save</button>
+      <button type="button" id="ckCancel">Cancel</button>
+    </form>
+  </div>
   <div class="ck" id="ck">
     <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
     <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
@@ -639,7 +743,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer">Timesaver classes guide</a> and the developers' <a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer">September 2026 class overhaul post</a>.</p>
   </section>
   <section class="group">
-    <h2>Links and crew files</h2>
+    <h2>Resources</h2>
     <ul class="lk">
       <li><a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer"><b>Timesaver: every class explained</b><small>Fan guide, kept current with the patch notes</small></a></li>
       <li><a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer"><b>Beastmaster overhaul</b><small>The developers' post, September 2026</small></a></li>
@@ -666,10 +770,12 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer">Timesaver beginner build guide</a>. Rankings like these are player opinion, not a rule of the game.</p>
   </section>
   <section class="group">
-    <h2>Links and crew files</h2>
+    <h2>Resources</h2>
     <ul class="lk">
+      <li><a href="https://meta-builds.net/" target="_blank" rel="noopener noreferrer"><b>Meta-Builds</b><small>Fan site. Build planner, community builds and meta picks</small></a></li>
       <li><a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer"><b>Timesaver: best beginner build</b><small>Fan guide, 2026</small></a></li>
       <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris damage calculator</b><small>Fan site. The calculator is for its supporters</small></a></li>
+      <li><a href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer"><b>Hidden Gaming Lair map</b><small>Fan site. The interactive map, with pins you can save per character</small></a></li>
       <li><span class="in"><b>Crew loadouts</b><small>What we run and what we would change, in #builds on Discord</small></span></li>
     </ul>
   </section>
@@ -692,7 +798,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer">Timesaver leveling guide</a>. It has nothing specific to Endless Dream, so treat this as the general route.</p>
   </section>
   <section class="group">
-    <h2>Links and crew files</h2>
+    <h2>Resources</h2>
     <ul class="lk">
       <li><a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer"><b>Timesaver: how to level up fast</b><small>Fan guide, checked against the November 2026 patch notes</small></a></li>
       <li><span class="in"><b>Play night</b><small>Group runs get planned in #play-night on Discord</small></span></li>
@@ -722,7 +828,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <p class="src">Mods: the developers' <a href="https://www.oncehuman.game/news/devBlog/20251212/40781_1276354.html" target="_blank" rel="noopener noreferrer">overhaul post</a>, <a href="https://www.oncehuman.game/news/devBlog/20260123/40781_1283429.html" target="_blank" rel="noopener noreferrer">mod FAQ</a> and <a href="https://www.oncehuman.game/news/update/20261216/40780_1323066.html" target="_blank" rel="noopener noreferrer">3.2.3 notes</a>. Pity: the <a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer">Paradox Gaming pity guide</a> (Nov 28, 2026), which credits Once Human World for the model. Checked Dec 28, 2026.</p>
   </section>
   <section class="group">
-    <h2>Links and crew files</h2>
+    <h2>Resources</h2>
     <ul class="lk">
       <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris: Mods and Pity</b><small>Fan site. Every mod, where it drops and the pity it gives</small></a></li>
       <li><a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer"><b>Pity crates guide</b><small>Paradox Gaming, with what to farm for each kind of mod</small></a></li>
@@ -750,16 +856,22 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer">Timesaver fusion guide</a>, which quotes the patch notes, and the developers' <a href="https://www.oncehuman.game/news/official/20251024/40779_1266818.html" target="_blank" rel="noopener noreferrer">scenario notes</a>.</p>
   </section>
   <section class="group">
-    <h2>Links and crew files</h2>
+    <h2>Resources</h2>
     <ul class="lk">
       <li><a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer"><b>Timesaver: fusion guide</b><small>Fan guide, how to keep the traits you want</small></a></li>
       <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris fusion simulator</b><small>Fan site. The simulator is for its supporters</small></a></li>
+      <li><a href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer"><b>Hidden Gaming Lair map</b><small>Fan site. The interactive map, with pins you can save per character</small></a></li>
       <li><span class="in"><b>Ask the crew</b><small>Somebody in #ask-wren or #who-makes-what has fused the thing you want</small></span></li>
     </ul>
   </section>
 </div>
 
 </div>
+
+<section class="fb" aria-label="Feedback">
+  <h2>Spot something off? Know a better link?</h2>
+  <p>This page is built by the crew. Post a correction, a link or an idea in <b>#dashboard-desk</b> on The Nest Discord. An officer gives it a checkmark, and the good stuff lands here with your name on it.</p>
+</section>
 
 <div class="skins"><span>Skin</span><button type="button" data-skin="outpost" aria-pressed="true">Outpost</button><button type="button" data-skin="wasteland" aria-pressed="false">Wasteland</button><button type="button" data-skin="terminal" aria-pressed="false">Terminal</button><button type="button" data-skin="night" aria-pressed="false">Night shift</button></div>
 
@@ -805,7 +917,7 @@ const clocks=[
   {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
   {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
   {key:'weekly',box:'resets',name:'Next commission board',next:()=>nextEast(e=>e.wd==='Sat',6),span:7*DAY,tag:'Every 7 days, likely',sample:true},
-  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),6)+((2-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Tuesdays 06:00 UTC'},
+  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),23)+((5-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Fridays 23:00 UTC, read off our vendor Dec 29'},
   {key:'maint',box:'live',name:'Next maintenance',next:()=>{let t=Date.UTC(2026,11,30,23);while(t+2*3600000<=Date.now())t+=14*DAY;return t;},span:14*DAY,tag:'Every other Wednesday'},
   {key:'dream',box:'dreamDials',name:'Next Endless Dream servers',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
   {key:'s-dream',box:'servers',name:'Endless Dream',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
@@ -1078,6 +1190,7 @@ draw(); setInterval(draw,1000);
     const bits=[part(d.getHours())+', Metas. Daily reset lands in ',b(short(left('daily'))),'.'];
     SC.info.forEach(it=>{ if(it.key&&left(it.key)>0) bits.push(' '+it.h+' '+it.pre.toLowerCase(),b(short(left(it.key))),' from now.'); });
     if(left(SC.endKey)>0) bits.push(' Phase '+(SC.now+1)+' wraps in ',b(short(left(SC.endKey))),'.');
+    if(left('dream')>0) bits.push(' Endless Dream opens in ',b(short(left('dream'))),', and that is where we are headed.');
     if(left('maint')>0&&left('maint')<3*DAY) bits.push(' Servers go down for maintenance in ',b(short(left('maint'))),'.');
     if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
     bits.push(' '+QUIPS[d.getDay()]);
@@ -1087,7 +1200,7 @@ draw(); setInterval(draw,1000);
     const cards=[
       ['Latest word', L?String(L.title||'Announcement'):'Nothing posted yet', L&&+L.at?fmtWhen.format(+L.at)+'. Tap to read it.':'News from the devs and the hive lands here.', 'news'],
       ['Play night', pn?$('pnName').textContent:'Not on the calendar yet', pn?$('pnW').textContent:'Ask in #play-night on Discord.', 'play'],
-      sweat?['Next move','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
+      sweat||left('dream')>0?['Next stop','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
     ];
     const sg=JSON.stringify(cards);
     if(sg!==tick.sg){ tick.sg=sg; const ul=$('three'); ul.replaceChildren();
@@ -1109,15 +1222,15 @@ draw(); setInterval(draw,1000);
 (function(){
   /* Reset checklist. A tick is stored with the start of its reset period, so it reads as unticked once that period rolls over. */
   const root=document.getElementById('ck'); if(!root) return;
-  const DAY=864e5, KEY='nest-ticks', SKEY='nest-streak';
+  const DAY=864e5; let KEY='nest-ticks', SKEY='nest-streak';
   const dayStart=(t)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(s>t)s-=DAY;return s;};
   const weekStart=(t,wd,h)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-((d.getUTCDay()-wd+7)%7)*DAY;if(s>t)s-=7*DAY;return s;};
-  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,2,6)};
+  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,5,23)};
   const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
     newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
-  const CLEARS={week:'Clears Monday.',vendor:'Clears Tuesday.'};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Friday.'};
   /* Each player's own edits: items they added and hive items they hid. Kept in this browser only. */
   const MKEY='nest-mine';
   const mine=()=>{const m=read(MKEY); return {items:Array.isArray(m.items)?m.items:[], hidden:Array.isArray(m.hidden)?m.hidden:[]};};
@@ -1147,6 +1260,36 @@ draw(); setInterval(draw,1000);
   document.getElementById('ckAdd').addEventListener('submit',e=>{e.preventDefault(); const inp=document.getElementById('ckText'), txt=inp.value.replace(/\s+/g,' ').trim().slice(0,80); if(!txt) return;
     const m=mine(); if(m.items.length>=20){document.getElementById('ckSay').textContent='Twenty of your own is the cap. Delete one first.'; return;}
     m.items.push({id:'my-'+Date.now().toString(36),text:txt,resets:document.getElementById('ckPer').value==='week'?'week':'day'}); write(MKEY,m); inp.value=''; build(cur); draw();});
+  /* Characters: each one keeps its own ticks and streak. "main" uses the original keys, so nothing already ticked is lost. */
+  const CKEY='nest-chars';
+  const chars=()=>{const c=read(CKEY); let list=Array.isArray(c.list)?c.list.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name).slice(0,8):[];
+    if(!list.some(x=>x.id==='main')) list.unshift({id:'main',name:'Main'});
+    return {list:list, cur:list.some(x=>x.id===c.cur)?c.cur:'main'};};
+  const useChar=id=>{KEY=id==='main'?'nest-ticks':'nest-ticks:'+id; SKEY=id==='main'?'nest-streak':'nest-streak:'+id;};
+  (function(){
+    const g=id=>document.getElementById(id), who=g('ckWho'), form=g('ckNameForm'), name=g('ckName'); if(!who||!form) return;
+    let mode='';
+    function paint(){
+      const c=chars(); who.replaceChildren();
+      c.list.forEach(x=>{const o=document.createElement('option'); o.value=x.id; o.textContent=x.name; who.appendChild(o);});
+      who.value=c.cur; useChar(c.cur); g('ckDel').hidden=c.cur==='main'; g('ckNew').hidden=c.list.length>=8; last=-1;
+    }
+    function open(m){mode=m; form.hidden=false; const c=chars(); name.value=m==='ren'?(c.list.find(x=>x.id===c.cur)||{}).name||'':''; name.focus();}
+    function close(){mode=''; form.hidden=true; name.value='';}
+    who.addEventListener('change',()=>{const c=chars(); c.cur=who.value; write(CKEY,c); close(); paint(); draw();});
+    g('ckNew').addEventListener('click',()=>open('new'));
+    g('ckRen').addEventListener('click',()=>open('ren'));
+    g('ckCancel').addEventListener('click',close);
+    g('ckDel').addEventListener('click',()=>{const c=chars(); if(c.cur==='main') return;
+      try{localStorage.removeItem('nest-ticks:'+c.cur); localStorage.removeItem('nest-streak:'+c.cur);}catch(e){}
+      c.list=c.list.filter(x=>x.id!==c.cur); c.cur='main'; write(CKEY,c); close(); paint(); draw();});
+    form.addEventListener('submit',e=>{e.preventDefault(); const n=name.value.replace(/\s+/g,' ').trim().slice(0,24); if(!n){name.focus(); return;}
+      const c=chars();
+      if(mode==='ren'){const x=c.list.find(x=>x.id===c.cur); if(x) x.name=n;}
+      else{if(c.list.length>=8) return; const id='c'+Date.now().toString(36); c.list.push({id:id,name:n}); c.cur=id;}
+      write(CKEY,c); close(); paint(); draw();});
+    paint();
+  })();
   async function pull(){
     let L=window.NEST_LISTS||FALLBACK;
     try{const r=await fetch('lists.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.checklist)) L=j;}}catch(e){}
@@ -1175,6 +1318,219 @@ draw(); setInterval(draw,1000);
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
   window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+})();
+</script>
+<script>
+/* Pop-out timers (Dec 29, 2026): float one clock, a group, or all of them in a small always-on-top window.
+   Chrome and Edge use Document Picture-in-Picture; other browsers get a plain small window. The floating
+   copies are mirrors: the page keeps running the clocks and the window copies what they say twice a second. */
+(function(){
+  const deck=document.querySelector('.deck'); if(!deck) return;
+  const GROUPS=['green','amber','pale','mine'];
+  let win=null, keys=[], sig=null;
+  const groupOf=el=>{const g=el.closest('.grp'); return g?(GROUPS.find(c=>g.classList.contains(c))||''):'';};
+  const keyOf=l=>{if(l.classList.contains('my-t')) return 'my:'+l.dataset.id; const d=l.querySelector('[data-lcd]'); if(d) return 'lcd:'+d.dataset.lcd; return l.id?'id:'+l.id:'';};
+  const find=k=>{const i=k.indexOf(':'), t=k.slice(0,i), v=k.slice(i+1);
+    if(t==='my') return [...deck.querySelectorAll('.my-t')].find(e=>e.dataset.id===v)||null;
+    if(t==='lcd'){const d=[...deck.querySelectorAll('[data-lcd]')].find(e=>e.dataset.lcd===v); return d?d.closest('.lcd'):null;}
+    if(t==='id') return document.getElementById(v);
+    return null;};
+  const live=l=>l&&!l.hidden&&getComputedStyle(l).display!=='none';
+  function expand(){
+    const out=[];
+    keys.forEach(k=>{
+      if(k.indexOf('grp:')===0){const g=deck.querySelector('.grp.'+k.slice(4)); if(g) g.querySelectorAll('.lcd').forEach(l=>{if(live(l)){const kk=keyOf(l); if(kk&&out.indexOf(kk)<0) out.push(kk);}});}
+      else if(out.indexOf(k)<0&&live(find(k))) out.push(k);
+    });
+    return out;
+  }
+  function closeWin(){try{if(win&&!win.closed) win.close();}catch(e){} win=null; keys=[]; sig=null;}
+  async function ensure(){
+    if(win&&!win.closed) return win;
+    win=null;
+    try{if('documentPictureInPicture' in window) win=await window.documentPictureInPicture.requestWindow({width:320,height:230});}catch(e){win=null;}
+    if(!win){try{win=window.open('','nest-timers','popup,width=320,height=230');}catch(e){win=null;}}
+    if(!win) return null;
+    const d=win.document; d.title='Nest timers';
+    document.querySelectorAll('style,link[rel="stylesheet"]').forEach(n=>d.head.appendChild(n.cloneNode(true)));
+    d.body.className='popbody'; d.body.dataset.skin=document.body.dataset.skin||'outpost';
+    const c=d.createElement('div'); c.className='pop'; c.id='pop'; d.body.replaceChildren(c);
+    d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rm]'); if(!b) return;
+      keys=expand().filter(k=>k!==b.dataset.rm); sig=null; sync(); if(!keys.length) closeWin();});
+    win.addEventListener('pagehide',()=>{win=null; keys=[]; sig=null;});
+    sig=null; return win;
+  }
+  function sync(){
+    if(!win||win.closed){win=null; return;}
+    const d=win.document, box=d.getElementById('pop'); if(!box) return;
+    const list=expand(), s=list.join('|');
+    if(s!==sig){
+      sig=s; box.replaceChildren();
+      list.forEach(k=>{
+        const src=find(k); if(!src) return;
+        const w=d.createElement('div'); w.className='grp '+groupOf(src)+' pop-i'; w.dataset.k=k;
+        const c=d.importNode(src,true); c.removeAttribute('id'); c.querySelectorAll('button').forEach(b=>b.remove()); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+        const x=d.createElement('button'); x.type='button'; x.className='pop-rm'; x.dataset.rm=k; x.textContent='\u00d7'; x.title='Take it out of this window'; x.setAttribute('aria-label','Remove');
+        w.append(x,c); box.append(w);
+      });
+      if(!list.length){const e=d.createElement('div'); e.className='pop-empty'; e.textContent='Nothing to show right now. Open the Home tab on the dashboard.'; box.append(e);}
+      return;
+    }
+    box.querySelectorAll('.pop-i').forEach(w=>{
+      const src=find(w.dataset.k), c=w.querySelector('.lcd'); if(!src||!c) return;
+      c.className=src.className;
+      const a=src.querySelectorAll('.d,.t,.w'), b=c.querySelectorAll('.d,.t,.w');
+      if(a.length!==b.length){sig=null; return;}
+      a.forEach((e,i)=>{if(b[i].textContent!==e.textContent) b[i].textContent=e.textContent;});
+    });
+  }
+  async function pop(add){
+    const w=await ensure(); if(!w) return;
+    add.forEach(k=>{if(keys.indexOf(k)<0) keys.push(k);});
+    sig=null; sync();
+  }
+  /* A "Pop out" button on each group, a hint with "Pop out all", and double-click on any single clock. */
+  deck.querySelectorAll('.grp').forEach(g=>{const c=GROUPS.find(x=>g.classList.contains(x)), h=g.querySelector('h2'); if(!c||!h) return;
+    const b=document.createElement('button'); b.type='button'; b.className='pop-btn'; b.dataset.pop=c; b.textContent='Pop out'; b.title='Float these in a small window on top of your game or map'; h.appendChild(b);});
+  const hint=document.createElement('p'); hint.className='pop-hint'; hint.append('Double-click any clock to float it on top of your game or map. ');
+  const all=document.createElement('button'); all.type='button'; all.className='pop-btn'; all.dataset.pop='all'; all.textContent='Pop out all'; all.style.marginLeft='0'; hint.appendChild(all); deck.appendChild(hint);
+  deck.addEventListener('click',e=>{const b=e.target.closest('.pop-btn'); if(!b) return; pop(b.dataset.pop==='all'?GROUPS.map(g=>'grp:'+g):['grp:'+b.dataset.pop]);});
+  deck.addEventListener('dblclick',e=>{if(e.target.closest('button,input,form')) return; const l=e.target.closest('.lcd'); if(!l) return; const k=keyOf(l); if(k){e.preventDefault(); pop([k]);}});
+  setInterval(sync,500);
+})();
+</script>
+<script>
+/* Tools rail, round 5 (Dec 29, 2026): built from tools.json so a button's links can be changed without touching the page. */
+(function(){
+  const host=document.getElementById('railList'), rail=document.querySelector('.rail'); if(!host) return;
+  const FALLBACK={"tools":[{"id":"builds","name":"Builds","note":"Gear, weapons and loadouts","checked":"Dec 29, 2026","links":[{"text":"Meta-Builds","note":"Build planner, community builds and meta picks","url":"https://meta-builds.net/"},{"text":"Doomeris","note":"Damage calculator and builds sheet, for its supporters","url":"https://doomeris.com/once-human/"},{"text":"Our builds guide","note":"What to run first","url":"#guides/builds"},{"text":"Crew builds","note":"In #builds on Discord"}]},{"id":"mods","name":"Mods","note":"Mods and pity","checked":"Dec 29, 2026","links":[{"text":"Doomeris: Mods and Pity","note":"Every mod and where it drops","url":"https://doomeris.com/once-human/mods/"},{"text":"Meta-Builds","note":"Mod collection: suffixes, shiny variants, levels","url":"https://meta-builds.net/"},{"text":"Our mods and pity guide","url":"#guides/mods"}]},{"id":"map","name":"Map","note":"Opens the interactive map","links":[{"text":"Hidden Gaming Lair map","url":"https://oncehuman.th.gl/"}]},{"id":"deviants","name":"Deviants","note":"Deviations and fusion","checked":"Dec 29, 2026","links":[{"text":"Doomeris: All Deviations","url":"https://doomeris.com/once-human/deviations/"},{"text":"Fusion guide","note":"Timesaver","url":"https://timesaver.gg/blog/once-human-deviation-fusion-guide"},{"text":"Meta-Builds","note":"Deviation collection, track your copies","url":"https://meta-builds.net/"},{"text":"Our fusion guide","url":"#guides/fusion"}]},{"id":"professions","name":"Professions","note":"Beastmaster, Chef, Gardener","checked":"Dec 29, 2026","links":[{"text":"Which profession?","note":"Our guide","url":"#guides/professions"},{"text":"Beastmaster","note":"Up to three animals out, some you can ride."},{"text":"Chef","note":"Two food and two drink buffs at once."},{"text":"Doomeris: All Foods","note":"Chef: the food list","url":"https://doomeris.com/once-human/food/"},{"text":"Recipe spots","note":"Chef: recipes are a pin type on the map.","url":"https://oncehuman.th.gl/"},{"text":"Gardener","note":"Plant crops in the wild, up to 50 at a time."}]}]};
+  const ICON={builds:'<path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-7 5-6-6z"/>',
+    mods:'<path d="M24 5l16 9.5v19L24 43 8 33.500v-19z"/><circle cx="24" cy="24" r="6.5"/>',
+    map:'<path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/>',
+    deviants:'<circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/>',
+    professions:'<path d="M8 22h32v6a14 14 0 0 1-14 14h-4A14 14 0 0 1 8 28z"/><path d="M18 14c0-3 3-3 3-6M27 14c0-3 3-3 3-6"/>',
+    other:'<circle cx="24" cy="24" r="16"/><path d="M24 16v16M16 24h16"/>'};
+  const okUrl=u=>typeof u==='string'&&(/^https?:\/\//i.test(u)||/^#[\w\/-]+$/.test(u));
+  const el=(t,c,txt)=>{const e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;};
+  function label(t){const sp=el('span'); sp.append(el('b','',t.name)); if(t.note) sp.append(el('small','',t.note)); return sp;}
+  function icon(id){const w=el('span'); w.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICON[id]||ICON.other)+'</svg>'; return w.firstChild;}
+  function link(a,l){if(/^#/.test(l.url)) a.href=l.url; else{a.href=l.url; a.target='_blank'; a.rel='noopener noreferrer';}}
+  let sig='';
+  function build(T){
+    const list=(T&&Array.isArray(T.tools)?T.tools:[]).filter(t=>t&&t.id&&t.name&&Array.isArray(t.links)).slice(0,8);
+    if(!list.length) return; const s=JSON.stringify(list); if(s===sig) return; sig=s;
+    host.replaceChildren(); rail.classList.remove('open');
+    list.forEach(t=>{
+      const links=t.links.filter(l=>l&&l.text).slice(0,10), real=links.filter(l=>okUrl(l.url));
+      if(links.length===1&&real.length===1){const a=el('a','rl'); link(a,real[0]); a.append(icon(t.id),label(t)); host.append(a); return;}
+      const b=el('button','rl'), pid='rlp-'+String(t.id).replace(/[^\w-]/g,''); b.type='button'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',pid);
+      b.append(icon(t.id),label(t),el('span','car','\u203A'));
+      const p=el('div','rl-panel'); p.id=pid; p.hidden=true;
+      links.forEach(l=>{const row=okUrl(l.url)?el('a'):el('div'); if(okUrl(l.url)) link(row,l); row.append(el('b','',l.text)); if(l.note) row.append(el('small','',l.note)); p.append(row);});
+      if(t.checked) p.append(el('em','rl-chk','Links checked '+String(t.checked).slice(0,24)));
+      b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';
+        host.querySelectorAll('button.rl').forEach(x=>{x.setAttribute('aria-expanded','false'); document.getElementById(x.getAttribute('aria-controls')).hidden=true;});
+        b.setAttribute('aria-expanded',String(open)); p.hidden=!open; rail.classList.toggle('open',open);});
+      host.append(b,p);
+    });
+  }
+  build(FALLBACK);
+  (async function(){try{const r=await fetch('tools.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.tools)) build(j);}}catch(e){}})();
+})();
+</script>
+<script>
+/* Layout round 4 (Dec 29, 2026): personal timers + the Tools rail stretched down to the timers. */
+(function(){
+  const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+  /* Rail: at desktop width, run it down to the bottom of the timer group (or the radio). */
+  const rail=document.querySelector('.rail');
+  function fitRail(){
+    if(!rail) return;
+    if(window.innerWidth<=900){rail.style.minHeight=''; return;}
+    const deck=document.querySelector('.deck'), air=document.querySelector('.onair');
+    const el=deck&&!deck.hidden?deck:(air&&!air.hidden?air:null);
+    if(!el){rail.style.minHeight=''; return;}
+    rail.style.minHeight='0px';
+    const h=el.getBoundingClientRect().bottom-rail.getBoundingClientRect().top;
+    rail.style.minHeight=h>0?Math.round(h)+'px':'';
+  }
+  window.addEventListener('resize',fitRail);
+  document.addEventListener('click',()=>setTimeout(fitRail,0));
+
+  /* Personal timers: saved in this browser only. */
+  const KEY='nest-my-timers', SND='nest-my-sound', row=$('myRow'), form=$('myAdd');
+  if(!row||!form){fitRail(); setInterval(fitRail,1500); return;}
+  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v)?v:[];}catch(e){return [];}};
+  const write=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  let list=read(), sound=true; try{sound=localStorage.getItem(SND)!=='off';}catch(e){}
+  const fmtT=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+  /* "15" = minutes, "1:30" = hours:minutes, "1h30m", "45s", "90m" */
+  function parse(t){
+    t=String(t||'').trim().toLowerCase(); if(!t) return 0;
+    let m=t.match(/^(\d{1,3}):(\d{1,2})$/); if(m) return (+m[1]*60+ +m[2])*60000;
+    if(/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t)*60000);
+    let ms=0, any=false; t.replace(/(\d+(?:\.\d+)?)\s*(h|m|s)/g,(_,n,u)=>{any=true; ms+=parseFloat(n)*(u==='h'?3600000:u==='m'?60000:1000);});
+    return any?Math.round(ms):0;
+  }
+  function beep(){
+    if(!sound) return;
+    try{const C=window.AudioContext||window.webkitAudioContext, c=new C(); [0,.22,.44].forEach((t,i)=>{const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=i===2?1175:880; g.gain.setValueAtTime(.0001,c.currentTime+t); g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18); o.connect(g); g.connect(c.destination); o.start(c.currentTime+t); o.stop(c.currentTime+t+.2);}); setTimeout(()=>c.close(),1200);}catch(e){}
+  }
+  function build(){
+    row.textContent='';
+    list.forEach(t=>{
+      const d=document.createElement('div'); d.className='lcd my-t'; d.dataset.id=t.id;
+      const r=document.createElement('button'); r.type='button'; r.className='r'; r.textContent='\u21bb'; r.title='Start it over'; r.setAttribute('aria-label','Start '+t.name+' over');
+      const x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='\u00d7'; x.title='Remove'; x.setAttribute('aria-label','Remove '+t.name);
+      const n=document.createElement('div'); n.className='d'; n.textContent='--:--:--';
+      const l=document.createElement('div'); l.className='t'; l.textContent=t.name;
+      const w=document.createElement('div'); w.className='w';
+      d.append(r,x,n,l,w); row.append(d);
+    });
+    draw(); fitRail();
+  }
+  let baseTitle=document.title;
+  function draw(){
+    const now=Date.now(); let changed=false, ringing=0;
+    list.forEach(t=>{
+      const d=row.querySelector('[data-id="'+t.id+'"]'); if(!d) return;
+      const left=t.end-now, n=d.querySelector('.d'), w=d.querySelector('.w');
+      if(left<=0){
+        if(!t.rang){t.rang=1; changed=true; if(now-t.end<60000) beep();}
+        d.classList.add('done'); n.textContent='DONE'; w.textContent='Ended '+fmtT.format(t.end); ringing++;
+      }else{
+        d.classList.remove('done');
+        const s=Math.ceil(left/1000), hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+        n.textContent=pad(hh)+':'+pad(mm)+':'+pad(ss); w.textContent='Ends '+fmtT.format(t.end);
+      }
+    });
+    if(changed) write(list);
+    document.title=(ringing?'\u23f0 '+ringing+' done \u00b7 ':'')+baseTitle;
+  }
+  function add(name,ms){
+    if(!(ms>=1000) || ms>99*3600000) return false;
+    if(list.length>=12) list.shift();
+    list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:(name||'').trim().slice(0,28)||'Timer',dur:ms,end:Date.now()+ms});
+    write(list); build(); return true;
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault(); const dur=$('myDur'), ok=add($('myName').value,parse(dur.value));
+    dur.classList.toggle('bad',!ok); if(ok){$('myName').value=''; dur.value='';} else dur.focus();
+  });
+  form.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.min){add($('myName').value,+b.dataset.min*60000); $('myName').value=''; $('myDur').classList.remove('bad');}
+    if(b.id==='mySnd'){sound=!sound; try{localStorage.setItem(SND,sound?'on':'off');}catch(e){} snd(); if(sound) beep();}
+  });
+  row.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; const id=b.closest('.my-t').dataset.id;
+    if(b.classList.contains('x')) list=list.filter(t=>t.id!==id);
+    if(b.classList.contains('r')) list.forEach(t=>{if(t.id===id){t.end=Date.now()+t.dur; delete t.rang;}});
+    write(list); build();
+  });
+  function snd(){const b=$('mySnd'); b.setAttribute('aria-pressed',String(sound)); b.textContent=sound?'Sound on':'Sound off';}
+  window.addEventListener('storage',e=>{if(e.key===KEY){list=read(); build();}});
+  snd(); build(); setInterval(draw,500); setInterval(fitRail,1500);
 })();
 </script>
 </body>

@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nest (previous)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A crew outpost for Once Human: live server clocks, announcements, tools and guides. Unofficial fan page.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Nest">
+<meta property="og:title" content="The Nest: a crew outpost for Once Human">
+<meta property="og:description" content="Live server clocks, announcements, tools and guides for the crew. Unofficial fan page.">
+<meta property="og:url" content="https://thenest-outpost.github.io/">
+<meta property="og:image" content="https://thenest-outpost.github.io/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb41f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312110c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffb41f' stroke-width='6'/%3E%3Cpath d='M32 32V18M32 32l10 6' stroke='%23eee5cf' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A page of live countdown clocks for the game Once Human, with a tab per scenario. A compact Today panel and round ticking dials count down to in-game events, phase changes, new server openings and resets in the viewer's own time zone. Dark slate look with teal clock rings, like a raid timer board or a game site's daily panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Figtree:wght@400;600&family=Orbitron:wght@700&family=Saira+Stencil+One&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: scenario tabs, a dense Today panel on top, a wall of round clock dials below. One night-shift world, single theme by choice. */
+:root{
+  color-scheme:dark;
+  --bg:#141b22; --panel:#1d2730; --line:#2e3c48;
+  --ink:#e6eef2; --muted:#93a4b0;
+  --teal:#3fc7b8; --amber:#f0b24a; --done:#6b7a85; --pvp:#e2776b;
+  --display:"Oxanium","Trebuchet MS",sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45;padding:24px 16px 48px}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+a{color:var(--teal)}
+.view{display:flex;flex-direction:column;gap:32px}
+.view[hidden]{display:none}
+/* Skins: each one only swaps the tokens and a few textures. */
+body[data-skin="wasteland"]{--bg:#16130e;--panel:#221d15;--line:#40361f;--ink:#ebe0c9;--muted:#a59678;--teal:#d9773f;--amber:#ffb41f;--done:#6f6654;--pvp:#c94f3d;background-image:radial-gradient(circle at 15% 0%,rgba(217,119,63,.12),transparent 45%),radial-gradient(circle at 92% 28%,rgba(255,180,31,.06),transparent 40%)}
+body[data-skin="wasteland"] h1,body[data-skin="wasteland"] .group h2{font-family:"Saira Stencil One",var(--display);letter-spacing:.08em}
+body[data-skin="wasteland"] .top{border-top:6px solid;border-image:repeating-linear-gradient(-45deg,#ffb41f 0 12px,#16130e 12px 24px) 6;padding-top:16px}
+body[data-skin="wasteland"] .tile{background:linear-gradient(160deg,#2e261a,#221d15)}
+body{--rv:#8a7347 0 2px,#2a2216 2.6px,transparent 3.6px}
+body[data-skin="wasteland"] .grp{background-image:radial-gradient(circle at 7px 7px,var(--rv)),radial-gradient(circle at calc(100% - 7px) 7px,var(--rv)),radial-gradient(circle at 7px calc(100% - 7px),var(--rv)),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),var(--rv));background-repeat:no-repeat;padding:12px 14px 14px}
+body[data-skin="wasteland"] .tile{background:radial-gradient(circle at 8px 8px,var(--rv)) no-repeat,radial-gradient(circle at calc(100% - 8px) 8px,var(--rv)) no-repeat,radial-gradient(circle at 8px calc(100% - 8px),var(--rv)) no-repeat,radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),var(--rv)) no-repeat,linear-gradient(160deg,#33291a,#221d15);border-radius:6px;padding:20px}
+body[data-skin="terminal"]{--bg:#020a04;--panel:#051208;--line:#14532d;--ink:#b9ffc4;--muted:#56b56f;--teal:#39ff6a;--amber:#e6ff7a;--done:#2c6b3d;--pvp:#ff6b5a;--display:"VT323",ui-monospace,monospace;--body:"Share Tech Mono",ui-monospace,monospace;background-image:linear-gradient(rgba(57,255,106,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,106,.045) 1px,transparent 1px);background-size:28px 28px}
+body[data-skin="terminal"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+body[data-skin="terminal"] *{border-radius:0!important}
+body[data-skin="terminal"] h1{font-size:3rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 12px rgba(57,255,106,.6)}
+body[data-skin="terminal"] h2,body[data-skin="terminal"] h3{font-weight:400;text-shadow:0 0 8px rgba(57,255,106,.45)}
+body[data-skin="terminal"] h3{font-size:1.35rem!important}
+body[data-skin="terminal"] .group h2{font-size:1.45rem!important}
+body[data-skin="terminal"] .group h2::before{content:"> "}
+body[data-skin="terminal"] .tile{background:var(--panel)}
+body[data-skin="terminal"] .tabs button[aria-selected="true"]{background:var(--teal);color:#021006;box-shadow:none}
+body[data-skin="outpost"]{--bg:#12110c;--panel:#1c1a13;--line:#3d3b24;--ink:#eee5cf;--muted:#aaa080;--teal:#5fe37a;--amber:#ffb41f;--done:#6a6a50;--pvp:#d9623f;--display:"VT323",ui-monospace,monospace;background-image:linear-gradient(rgba(95,227,122,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(95,227,122,.035) 1px,transparent 1px);background-size:28px 28px}
+body[data-skin="outpost"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+
+body[data-skin="outpost"] .top{border-top:6px solid;border-image:repeating-linear-gradient(-45deg,#ffb41f 0 12px,#12110c 12px 24px) 6;padding-top:16px}
+body[data-skin="outpost"] h1{font-size:3.2rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);text-shadow:0 0 12px rgba(95,227,122,.5)}
+body[data-skin="outpost"] h2,body[data-skin="outpost"] h3{font-weight:400}
+body[data-skin="outpost"] h3{font-size:1.45rem!important;letter-spacing:.02em}
+body[data-skin="outpost"] .group h2{font-size:1.5rem!important;color:var(--teal);text-shadow:0 0 8px rgba(95,227,122,.4)}
+body[data-skin="outpost"] .group h2::before{content:"> "}
+body[data-skin="outpost"] .today .bar h2{font-size:1.6rem}
+body[data-skin="outpost"] .grp{background-image:radial-gradient(circle at 7px 7px,var(--rv)),radial-gradient(circle at calc(100% - 7px) 7px,var(--rv)),radial-gradient(circle at 7px calc(100% - 7px),var(--rv)),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),var(--rv));background-repeat:no-repeat;padding:12px 14px 14px}
+body[data-skin="outpost"] .tile{background:radial-gradient(circle at 8px 8px,var(--rv)) no-repeat,radial-gradient(circle at calc(100% - 8px) 8px,var(--rv)) no-repeat,radial-gradient(circle at 8px calc(100% - 8px),var(--rv)) no-repeat,radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),var(--rv)) no-repeat,linear-gradient(160deg,#27261a,#1c1a13);padding:20px}
+body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--teal);color:#0c1509;box-shadow:none}
+body[data-skin="outpost"] .gold,body[data-skin="outpost"] .tile .go{color:var(--amber)}
+/* Outpost, round two: Wasteland's bold amber lettering on Terminal's grid, scanlines and square edges. */
+body[data-skin="outpost"]{--teal:#d9773f;--pvp:#c94f3d;--display:"Oxanium","Trebuchet MS",sans-serif;background-image:linear-gradient(rgba(255,180,31,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,180,31,.035) 1px,transparent 1px)}
+body[data-skin="outpost"] h1{font-family:"Saira Stencil One",var(--display);font-size:2.6rem;color:var(--amber);text-shadow:0 0 14px rgba(255,180,31,.45)}
+body[data-skin="outpost"] h2,body[data-skin="outpost"] h3{font-weight:700}
+body[data-skin="outpost"] h3{font-size:1.08rem!important;letter-spacing:0}
+body[data-skin="outpost"] .group h2{font-family:"Saira Stencil One",var(--display);font-size:1.25rem!important;color:var(--amber);text-shadow:0 0 8px rgba(255,180,31,.35);letter-spacing:.08em}
+body[data-skin="outpost"] .today .bar h2{font-size:1.25rem}
+body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--amber);color:#1a1408}
+.lcds{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.lcd{background:#0c0a07;border:1px solid #3a2d12;border-radius:8px;padding:14px 10px 10px;text-align:center;box-shadow:inset 0 0 18px rgba(0,0,0,.85);position:relative;overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.lcd .d{font-family:"Orbitron",ui-monospace,monospace;font-weight:700;font-size:1.5rem;color:#ffb41f;text-shadow:0 0 9px rgba(255,170,20,.65),0 0 2px #ffcf6a;font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+.lcd .t{margin-top:8px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#c4ad82}
+.lcd .w{font-size:.72rem;color:#85765a}
+#v-winter>.today{order:0}
+.top .now{display:none}
+.lcds[hidden]{display:none}
+.lcds.big{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lcds.big .d{font-size:clamp(1.4rem,5vw,1.9rem)}
+#v-winter>.group:nth-last-of-type(-n+2){display:none}
+#v-winter>section:nth-of-type(3){order:3}
+#v-winter>section:nth-of-type(4){order:2}
+#v-winter>section:nth-of-type(5){order:1}
+.deck{display:flex;flex-wrap:wrap;gap:12px}
+.grp{flex:1 1 auto;border:1px solid var(--line);border-top:3px solid #8d8371;border-radius:10px;padding:8px 10px 10px;background:var(--panel)}
+.grp h2{font-family:var(--body);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.grp .row{display:flex;flex-wrap:wrap;gap:8px}
+.grp .lcd{flex:1 1 128px;padding:9px 8px 7px}
+.grp .lcd .d{font-size:1.12rem}
+.grp .lcd .t{font-size:.64rem;margin-top:5px;letter-spacing:.1em}
+.grp .lcd .w{font-size:.66rem}
+.grp.amber{border-top-color:#ffb41f}
+.grp.green{border-top-color:#7dff6a}
+.grp.green .lcd{border-color:#1f3a1c}
+.grp.green .lcd .d{color:#7dff6a;text-shadow:0 0 9px rgba(90,255,70,.55),0 0 2px #c8ffbf}
+.grp.pale .lcd .d{color:#e9e2d0;text-shadow:0 0 8px rgba(255,255,255,.35)}
+.skins{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.82rem}
+.skins button{font:600 .8rem var(--body);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.skins button[aria-pressed="true"]{color:var(--ink);border-color:var(--teal)}
+.skins button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+/* PREVIEW LAYER: softer shapes, more air, a "right now" strip up top. */
+main{max-width:980px;gap:44px}
+.pv-note{font-size:.82rem;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:6px 14px;align-self:flex-start}
+.onair{background:radial-gradient(circle at 12% 0%,rgba(255,180,31,.16),transparent 55%),linear-gradient(140deg,#272316,#17150f);border-radius:26px;padding:24px 26px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.oa-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.oa-dot{width:10px;height:10px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 0 rgba(255,90,60,.6);animation:oa 2.2s infinite}
+@keyframes oa{70%{box-shadow:0 0 0 10px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
+.oa-tag{font:600 .78rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.oa-time{color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums}
+.lane{margin-left:auto;display:flex;background:#0f0e0a;border-radius:99px;padding:4px}
+.lane button{font:600 .86rem var(--body);color:var(--muted);background:transparent;border:0;border-radius:99px!important;padding:7px 16px;cursor:pointer}
+.lane button[aria-pressed="true"]{background:var(--amber);color:#1a1408}
+.lane button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.oa-brief{margin:0;font-size:1.22rem;line-height:1.55;max-width:62ch;color:var(--ink);text-wrap:pretty}
+.oa-brief b{color:var(--amber);font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700}
+.oa-three{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.oa-three li{display:flex}
+.oa-three button{flex:1;text-align:left;font:inherit;font-size:.95rem;color:inherit;background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.oa-three button:hover{border-color:var(--amber);background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.oa-three button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.oa-three button i{font:600 .7rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);font-style:normal}
+.oa-three button>span{font-weight:600}
+.oa-three small{font-weight:400}
+.oa-three small{display:block;color:var(--muted);margin-top:3px}
+/* header: the hive name leads */
+body .top{border-top:0!important;padding-top:0!important}
+body .top::before{content:"";flex-basis:100%;height:6px;border-radius:99px;background:repeating-linear-gradient(-45deg,#ffb41f 0 12px,transparent 12px 24px);opacity:.8}
+body .top h1{font-size:clamp(2.2rem,6vw,3.4rem)!important;line-height:1.05}
+/* lose the boxes-in-boxes */
+body .grp{border:0!important;background:none!important;padding:0!important;flex:1 1 280px}
+body .grp.wide{flex-basis:100%}
+body .grp h2{margin-bottom:10px}
+body .grp .lcd{flex:1 1 140px}
+body .lcd{border-radius:18px;border-color:transparent}
+body .today{border:0;background:none;overflow:visible}
+body .today .bar{border-bottom:0;padding:0 0 12px}
+body .blk{border-radius:18px;padding:16px 18px}
+body .tile{border:0!important;border-radius:22px!important;background:linear-gradient(160deg,#2a2819,#1c1a13)!important;padding:20px!important;transition:transform .15s ease}
+body a.tile:hover{transform:translateY(-3px)}
+body .post{border-top:0;border-right:0;border-bottom:0;border-radius:6px 18px 18px 6px}
+body .box,body .sc,body .ph{border-radius:18px}
+body .tabs{border-bottom:0;padding-bottom:0}
+body .tabs button{border-radius:99px!important;border-color:transparent}
+body .group h2{font-size:1.35rem!important}
+.crew figure,.frame{border-radius:22px!important}
+/* phase strip, left to right like the in-game one */
+.phasebar{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.phasebar li{flex:1 1 0;min-width:170px;align-items:flex-start;text-align:left;padding:12px 16px;border-radius:16px;color:var(--muted);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px;position:relative}
+.phasebar li .nm{display:flex;gap:8px;align-items:center;font-size:.98rem;white-space:nowrap}
+.phasebar li .nm b{font-family:var(--display);font-weight:700}
+.phasebar li .st{font-size:.8rem;font-variant-numeric:tabular-nums}
+.phasebar li.done{color:var(--ink);opacity:.7}
+.phasebar li.now{color:var(--ink);background:linear-gradient(180deg,rgba(255,180,31,.2),rgba(255,180,31,.05));box-shadow:inset 0 -3px 0 var(--amber)}
+.phasebar li.now .st{color:var(--amber);font-size:.9rem}
+.phasebar li.now .st b{font-family:var(--display)}
+.phasebar li svg{flex:none}
+.phaseinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.phaseinfo .blk{background:var(--panel)}
+.phaseinfo h3{font-size:.98rem;margin:0 0 6px}
+.phaseinfo p{margin:0;font-size:.92rem}
+.phaseinfo .tm{font-family:var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+/* lanes */
+body[data-lane="new"] .deck .grp.green,body[data-lane="new"] .deck .grp.pale{display:none}
+@media (prefers-reduced-motion:reduce){.oa-dot{animation:none}}
+
+/* Shell: tools rail on the left, page on the right. */
+.shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;max-width:1240px;margin:0 auto;align-items:start}
+.shell>main{margin:0;max-width:none;width:100%}
+.rail{position:sticky;top:18px;display:flex;flex-direction:column;gap:6px;padding:14px 10px;border-radius:22px;background:linear-gradient(170deg,#2a2819,#1c1a13)}
+.rail h2{font:600 .7rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:0 6px 6px}
+.rl{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:14px;color:var(--ink);text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s,transform .15s}
+a.rl:hover{background:rgba(255,255,255,.06);border-color:var(--amber);transform:translateX(2px)}
+a.rl:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rl svg{flex:none;width:26px;height:26px;color:var(--amber);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rl b{display:block;font:600 .92rem var(--body);line-height:1.2}
+.rl small{display:block;font-size:.68rem;color:var(--muted);line-height:1.25;margin-top:1px}
+div.rl{opacity:.8}
+.onair[hidden],.deck[hidden],#todo[hidden]{display:none}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:18px}
+  .rail{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:10px;border-radius:18px}
+  .rail h2{margin:0 4px 0 6px}
+  .rl{flex:none}
+  .rl small{display:none}
+}
+/* New here: just the two resets that matter, to the right of the server clock. */
+body[data-lane="new"] .deck .grp.green{display:block!important;order:2;flex:2 1 280px}
+body[data-lane="new"] .deck .grp.amber{order:1;flex:1 1 140px}
+body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
+</style>
+</head>
+<body data-skin="outpost">
+<div class="shell">
+<aside class="rail" aria-label="Tools">
+  <h2>Tools</h2>
+  <a class="rl" href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer" title="A fan site with reset timers, mods and pity values, foods, Deviations, hides and a trading board. Some of its calculators are for its Patreon supporters."><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15"/><path d="M24 17v9l6 4M18 6h12M24 6v5"/></svg><span><b>Doomeris</b><small>Opens the Doomeris site</small></span></a>
+  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="The Hidden Gaming Lair interactive map. Ores, crates, riddles, Deviants, and you can save pins per character."><svg viewBox="0 0 48 48"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><span><b>Map</b><small>Opens the map site</small></span></a>
+  <div class="rl" title="Crew bases and loadouts, with what each person would do differently."><svg viewBox="0 0 48 48"><path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-7 5-6-6z"/></svg><span><b>Builds</b><small>In #builds on Discord</small></span></div>
+  <a class="rl" href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer" title="Two parents make a new Deviation with a random mix of their type and traits. Each parent can only be fused once, so pick carefully."><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/></svg><span><b>Deviants and fusion</b><small>Opens a fusion guide</small></span></a>
+  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="Recipe spots are a pin type on the map. Crew favorites get added here as we collect them."><svg viewBox="0 0 48 48"><path d="M8 22h32v6a14 14 0 0 1-14 14h-4A14 14 0 0 1 8 28z"/><path d="M18 14c0-3 3-3 3-6M27 14c0-3 3-3 3-6"/></svg><span><b>Recipes</b><small>Opens the map site</small></span></a>
+</aside>
+<main>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.top h1{font-size:2rem;letter-spacing:.02em}
+.hivetag{display:inline-block;margin-top:8px;font:600 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);padding:3px 12px}
+.top p{margin:6px 0 0;color:var(--muted);max-width:52ch}
+.now{display:flex;align-items:center;gap:14px}
+.now svg{width:84px;height:84px}
+.now .t{font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.now .z{color:var(--muted);font-size:.85rem}
+.face{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.tick{stroke:var(--muted);stroke-width:1.5}
+.hh,.mh{stroke:var(--ink);stroke-linecap:round}
+.sh{stroke:var(--teal);stroke-linecap:round}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.tabs button{font:600 .95rem var(--body);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.tabs button small{display:block;font-weight:400;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase}
+.tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+</style>
+<header class="top">
+  <div>
+    <!-- HIVE NAME: the big line. Change the text here when the name is final. -->
+    <h1 id="hiveName">The Nest Outpost</h1>
+    <div class="hivetag">Hive name: working title</div>
+    <p>A crew outpost for Once Human: live server clocks, tools, guides, and whatever the crew gets up to.</p>
+  </div>
+  <div class="now" aria-label="Your local time">
+    <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
+      <circle class="face" cx="50" cy="50" r="46"/>
+      <g id="nowTicks"></g>
+      <line id="hH" class="hh" x1="50" y1="50" x2="50" y2="27" stroke-width="4"/>
+      <line id="hM" class="mh" x1="50" y1="50" x2="50" y2="15" stroke-width="2.5"/>
+      <line id="hS" class="sh" x1="50" y1="56" x2="50" y2="11" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="3" fill="var(--teal)"/>
+    </svg>
+    <div><div class="t" id="nowT">--:--:--</div><div class="z" id="nowZ">your time</div></div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Scenario">
+  <button role="tab" data-view="winter" aria-selected="true">Home<small>Today on our server</small></button>
+  <button role="tab" data-view="dream" aria-selected="false">Endless Dream<small>Where we are headed</small></button>
+  <button role="tab" data-view="scenarios" aria-selected="false">All scenarios<small>Openings and one-liners</small></button>
+  <button role="tab" data-view="guides" aria-selected="false">Guides<small>New here? Start with this</small></button>
+</nav>
+<section class="onair" aria-label="Right now">
+  <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
+    <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
+  <p class="oa-brief" id="brief"></p>
+  <ul class="oa-three" id="three"></ul>
+</section>
+<section class="deck" aria-label="Server countdowns">
+  <div class="grp green wide"><h2>Resets</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
+    <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
+    <div class="lcd"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
+    <div class="lcd"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+  </div></div>
+  <div class="grp amber"><h2>Our server</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
+    <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
+  </div></div>
+  <div class="grp pale"><h2>Elsewhere</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
+    <div class="lcd"><div class="d" data-now>--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
+  </div></div>
+</section>
+<section class="group" id="todo" aria-label="Reset checklist">
+  <h2>Do this before the reset</h2>
+  <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Make the list yours: add your own, or hide the ones you skip. Your list and ticks stay on this device only.</p>
+  <div class="ck" id="ck">
+    <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
+    <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
+    <div class="two ck-lists">
+      <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3><div id="ckDay"></div></div>
+      <div class="box yes"><h3>This week</h3><div id="ckWeek"></div></div>
+    </div>
+    <form class="ck-add" id="ckAdd" autocomplete="off">
+      <label for="ckText">Add your own</label>
+      <input id="ckText" type="text" maxlength="80" placeholder="Feed the Deviants, check the harvester...">
+      <select id="ckPer" aria-label="When it clears"><option value="day">Every day</option><option value="week">Every week</option></select>
+      <button type="submit">Add</button>
+      <button type="button" class="ck-back" id="ckBack" hidden></button>
+    </form>
+  </div>
+</section>
+<section class="lcds big" hidden>
+  <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
+  <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
+  <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
+  <div class="lcd"><div class="d" data-lcd="weekly">--:--:--</div><div class="t">Next commission board</div><div class="w">Likely, to be confirmed</div></div>
+  <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream servers open</div><div class="w" data-when="dream"></div></div>
+  <div class="lcd"><div class="d" data-now>--:--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
+</section>
+
+<style>
+.today{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.today .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.today .bar h2{font-size:1.2rem;letter-spacing:.02em}
+.pill{font-size:.78rem;border:1px solid var(--teal);color:var(--teal);border-radius:6px;padding:2px 9px}
+.pill.pvp{border-color:var(--pvp);color:var(--pvp)}
+.today .tz{margin-left:auto;color:var(--muted);font-size:.85rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line)}
+.blk{background:var(--panel);padding:12px 16px}
+.blk.wide{grid-column:1/-1}
+.blk h3{font-size:.98rem;margin:0 0 6px}
+.blk p,.blk ul{margin:0;padding:0;list-style:none;font-size:.92rem}
+.blk li{display:flex;gap:10px;padding:1px 0}
+.blk li span:first-child{color:var(--muted);min-width:9.5em;font-variant-numeric:tabular-nums}
+.gold,.blk li span:last-child{color:var(--amber)}
+.blk b{font-family:var(--display);font-variant-numeric:tabular-nums;color:var(--teal)}
+.dim{color:var(--muted)}
+.smp{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;border:1px dashed var(--muted);border-radius:99px;padding:1px 8px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.group h2{font-size:1.1rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.group .note{margin:4px 0 14px;color:var(--muted);font-size:.9rem;max-width:65ch}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.clock{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.clock svg{width:150px;height:150px}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:7}
+.ring{fill:none;stroke:var(--teal);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.hand{stroke:var(--teal);stroke-width:2;stroke-linecap:round;transition:transform .25s cubic-bezier(.4,2.2,.6,1);transform-origin:60px 60px}
+.read{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.sub{font-size:8.5px;fill:var(--muted);letter-spacing:.08em}
+.clock h3{font-size:1.02rem;margin:2px 0 0}
+.when{color:var(--muted);font-size:.86rem}
+.tag{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted)}
+.clock.soon .ring,.clock.soon .hand{stroke:var(--amber)}
+.clock.soon .tag{border-color:var(--amber);color:var(--amber)}
+.clock.done .ring,.clock.done .hand{stroke:var(--done)}
+.clock.sample,.clock.sample .tag{border-style:dashed}
+</style>
+<div class="view" id="v-winter">
+  <div class="group" id="bulletin">
+    <h2>Announcements</h2>
+    <p class="note" id="bbNote">News from the devs and from the hive. Loading…</p>
+    <div class="bb-list" id="bbList"></div>
+  </div>
+  <section class="lcds" hidden>
+    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
+    <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
+    <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
+    <div class="lcd"><div class="d" data-lcd="weekly">--:--:--</div><div class="t">Next commission board</div><div class="w">Likely, to be confirmed</div></div>
+    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream servers</div><div class="w" data-when="dream"></div></div>
+  </section>
+  <section class="today">
+    <div class="bar"><h2>Our server</h2><span class="pill" id="scName">The Way of Winter</span><span class="tz" data-tz>Time zone: yours</span></div>
+    <ol class="phasebar" id="phasebar" aria-label="Phases"></ol>
+    <div class="phaseinfo" id="phaseinfo"></div>
+    <div class="blk" id="pnBlk" hidden style="margin-top:12px"><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
+  </section>
+  <style>
+  /* Bulletin board: sits right under the Today panel. */
+  #v-winter>#bulletin{display:block;order:1}
+  .bb-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .post{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .post.devs{border-left-color:#5fb8e3}
+  .post .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.78rem;color:var(--muted)}
+  .post .kind{letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--amber);color:var(--amber);border-radius:6px;padding:1px 8px}
+  .post.devs .kind{border-color:#5fb8e3;color:#5fb8e3}
+  .post .pinned{border:1px dashed var(--muted);border-radius:6px;padding:1px 8px}
+  .post h3{font-size:1.05rem}
+  .post img{display:block;width:100%;height:auto;border-radius:8px}
+  .post .body{margin:0;font-size:.92rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .post .body.clamp{max-height:13.5em;overflow:hidden}
+  .post a{overflow-wrap:anywhere}
+  .post .acts,.bb-form .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .bb-btn{font:600 .8rem var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;align-self:flex-start}
+  .bb-btn:hover{border-color:var(--amber)}
+  .bb-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .bb-btn.go{background:var(--amber);color:#1a1408;border-color:var(--amber)}
+  .bb-btn:disabled{opacity:.6;cursor:default}
+  .bb-form{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;max-width:720px}
+  .bb-form[hidden],.bb-form label[hidden]{display:none}
+  .bb-form label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted)}
+  .bb-form input,.bb-form select,.bb-form textarea{font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+  .bb-form textarea{resize:vertical;min-height:7em}
+  .bb-form input:focus-visible,.bb-form select:focus-visible,.bb-form textarea:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .bb-err{margin:10px 0 0;color:var(--pvp);font-size:.9rem}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .tiles>a[href^="#"]{display:none}
+  .tile{display:flex;flex-direction:column;gap:6px;background:linear-gradient(160deg,#263845,#1d2730);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;min-height:160px}
+  a.tile:hover{border-color:var(--teal)}
+  a.tile:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .tile svg{width:44px;height:44px;color:var(--teal);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tile h3{font-size:1.05rem}
+  .tile p{margin:0;font-size:.86rem;color:var(--muted)}
+  .tile .go{margin-top:auto;font-size:.8rem;color:var(--amber)}
+  .crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .frame{border:2px dashed var(--line);border-radius:14px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:var(--muted);font-size:.92rem}
+  .frame b{color:var(--ink);font-family:var(--display);font-size:1.05rem}
+  </style>
+  <section class="group">
+    <h2>The crew</h2>
+    <p class="note">This part belongs to everyone. It fills in from what the crew posts and votes on in Discord.</p>
+    <div class="crew">
+      <figure style="margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)"><img src="shot-week.jpg" alt="Five players in bright color-coded outfits posing on a rooftop, the one in white up front flashing a peace sign" style="display:block;width:100%;height:auto"><figcaption style="padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:.92rem;color:var(--muted)"><b style="color:var(--ink);font-family:var(--display);font-size:1.05rem">Screenshot of the week</b><span>The crew got bored and suited up as Power Rangers.</span><span>Want yours here? Post it in #screenshots. Most reactions wins.</span></figcaption></figure>
+      <div class="frame"><b>Crew spotlight</b><span>One crew member each week: who they are in game, what they are known for, and their favorite build. Nominate someone in #crew-spotlight.</span><span class="smp">Waiting for the first one</span></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Happening on our server</h2>
+    <p class="note">Read off the in-game Scenario Progress screen on Dec 27, rounded to the hour.</p>
+    <div class="wall" id="live"></div>
+  </section>
+  <section class="group">
+    <h2>Resets</h2>
+    <p class="note">The daily reset is set to 13:00 UTC for North America servers, matching the <a href="https://doomeris.com/once-human/timers/">Doomeris timers</a>. That is 8 AM Eastern in winter and 9 AM in summer. The commission board unlocks every 7 days and is assumed to flip with the phase. The vendor reset is Tuesdays at 06:00 UTC and maintenance is every other Wednesday at 3 PM Pacific for about two hours, both from the same source.</p>
+    <div class="wall" id="resets"></div>
+  </section>
+</div>
+
+<style>
+.track{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:ph}
+.ph{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.ph .num{font-family:var(--display);color:var(--teal);font-size:.8rem;letter-spacing:.08em}
+.ph h3{font-size:1rem}
+.ph .len{font-family:var(--display);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.ph .len small{font-family:var(--body);font-size:.75rem;color:var(--muted)}
+.ph p{margin:0;font-size:.85rem;color:var(--muted)}
+.ph .start{color:var(--amber);font-size:.85rem}
+.ph.last{border-top-color:var(--amber)}
+.tips{margin:0;padding-left:1.3em;max-width:65ch;display:flex;flex-direction:column;gap:6px}
+.src{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+</style>
+<div class="view" id="v-dream" hidden>
+  <section class="today">
+    <div class="bar"><h2>Endless Dream at a glance</h2><span class="pill">PvE</span><span class="tz" data-tz>Time zone: yours</span></div>
+    <div class="cols">
+      <div class="blk"><h3>Next servers open</h3><p><b data-short="dream">--</b> <span class="dim" data-when="dream"></span></p></div>
+      <div class="blk"><h3>Our start date</h3><p class="gold">Not picked yet</p></div>
+      <div class="blk"><h3>Phases I to V</h3><p><b>21 to 31 days</b> <span class="dim">depending on kills</span></p></div>
+      <div class="blk"><h3>What speeds it up</h3><p class="dim">The server hitting its Eternal Dreamer kill target ends a phase early.</p></div>
+      <div class="blk"><h3>Unknown Rift</h3><p><span class="gold">Solo PvE challenge event</span> <span class="dim">Also runs here, from the Dec 30 update through Feb 16, 2027.</span></p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Phase track</h2>
+    <p class="note">Start dates below assume the group joins at the next opening and every phase runs full length. A fast server finishes each one sooner.</p>
+    <div class="track" id="phases"></div>
+  </section>
+  <section class="group">
+    <h2>First hour, in order</h2>
+    <ol class="tips">
+      <li>Spend your Supply Points on a weapon, ammo and healing the moment you land.</li>
+      <li>Walk away from the landing spot before picking a fight. The roads and towns next to it are packed.</li>
+      <li>Hit level 10 outside the Dream Zones first, so your personal stage rewards switch on.</li>
+      <li>Do your first Dream Zone runs in the level 10 to 20 zones for Wakeful Sand and Reality Fragments.</li>
+      <li>Keep Reality Resetol on you for Strayness, do not stare at Nightmares, and join a Hive.</li>
+    </ol>
+    <p class="src">Phase lengths, kill targets and tips come from the <a href="https://timesaver.gg/blog/once-human-endless-dream">Timesaver Endless Dream guide</a>, checked against patch notes in November 2026.</p>
+  </section>
+  <section class="group">
+    <h2>Countdown</h2>
+    <div class="wall" id="dreamDials"></div>
+  </section>
+</div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sc .hd{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.sc h3{font-size:1.05rem}
+.sc p{margin:0;font-size:.9rem;color:var(--muted)}
+.sc .op{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;font-size:.88rem;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.sc .op b{font-family:var(--display);color:var(--teal);font-variant-numeric:tabular-nums}
+.sc.ours{border-color:var(--teal)}
+</style>
+<div class="view" id="v-scenarios" hidden>
+  <section class="group">
+    <h2>Every scenario, briefly</h2>
+    <p class="note">One line each and when the next batch of North America servers opens. The official schedule says 8:00 AM server time without naming a time zone, so the countdowns assume Pacific server time until that is confirmed.</p>
+    <div class="cards" id="cards"></div>
+    <p class="src">Descriptions are condensed from the <a href="https://www.oncehuman.game/news/update/20260824/40780_1312053.html">official scenario guide</a>; opening days are from the <a href="https://www.oncehuman.game/news/update/20261113/40780_1319587.html">November 2026 server schedule</a>.</p>
+  </section>
+  <section class="group">
+    <h2>Opening clocks</h2>
+    <div class="wall" id="servers"></div>
+  </section>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h3{font-size:1rem;margin-bottom:8px}
+.box .n{font-family:var(--display);color:var(--teal);font-size:.8rem;letter-spacing:.08em}
+.box p{margin:0;font-size:.92rem;color:var(--muted)}
+.box ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px;font-size:.92rem}
+.box.yes{border-left:4px solid var(--teal)}
+.box.no{border-left:4px solid var(--pvp)}
+.box.maybe{border-left:4px dashed var(--amber)}
+.foot{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;margin:0}
+
+/* Reset checklist: ticks live in this browser and clear at each reset. */
+.ck{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:center}
+.ck-lists{grid-column:1/-1}
+.ck-ring{position:relative;width:76px;height:76px}
+.ck-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ck-ring circle{fill:none;stroke:var(--line);stroke-width:7}
+.ck-ring #ckArc{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .5s ease}
+.ck-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ck.all .ck-ring #ckArc{stroke:var(--amber)}
+.ck-side p{margin:0}
+#ckSay{font-size:1rem}
+.ck-streak{color:var(--muted);font-size:.85rem;margin-top:2px!important}
+.ck-i{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:.95rem}
+.ck-i:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.ck-i input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.ck-i input::after{content:"";width:10px;height:6px;border:solid var(--bg);border-width:0 0 3px 3px;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .15s}
+.ck-i input:checked{background:var(--teal);border-color:var(--teal)}
+.ck-i input:checked::after{transform:rotate(-45deg) scale(1)}
+.ck-i input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.ck-i input:checked+span{color:var(--muted);text-decoration:line-through}
+.ck-i em{margin-left:5px;font-style:normal;color:var(--muted);font-size:.8rem;white-space:nowrap;text-decoration:none;display:inline-block}
+
+.ck-row{display:flex;align-items:flex-start;gap:4px}
+.ck-row .ck-i{flex:1;min-width:0}
+.ck-x{flex:none;width:30px;height:30px;margin-top:4px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer;opacity:.45}
+.ck-row:hover .ck-x,.ck-x:focus-visible{opacity:1}
+.ck-x:hover{color:var(--pvp);background:color-mix(in srgb,var(--pvp) 12%,transparent)}
+.ck-x:focus-visible{outline:2px solid var(--amber)}
+.ck-i em.ck-own{color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:0 7px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+.ck-add{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ck-add label{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ck-add input,.ck-add select,.ck-add button{font:inherit;font-size:.92rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+.ck-add input{flex:1 1 220px;min-width:0}
+.ck-add input::placeholder{color:var(--muted);opacity:.7}
+.ck-add button[type=submit]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600;cursor:pointer}
+.ck-add :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.ck-add .ck-back{background:none;border:1px dashed var(--muted);color:var(--muted);cursor:pointer}
+.ck-add [hidden]{display:none}
+</style>
+<style>
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.gtabs button{font:600 .88rem var(--body);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.gtabs button:hover{color:var(--ink)}
+.gtabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.gtabs button[aria-pressed="true"]{color:var(--ink);border-color:var(--amber);box-shadow:inset 0 -3px 0 var(--amber)}
+.gt[hidden]{display:none}
+.gt .lead{font-size:1.02rem;max-width:68ch;margin:0 0 14px}
+.gt ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:7px;font-size:.92rem}
+.lk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.lk a,.lk span.in{display:block;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none}
+.lk a:hover{border-color:var(--amber)}
+.lk a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.lk b{display:block;font-size:.95rem}
+.lk small{color:var(--muted);font-size:.8rem}
+.tag{display:inline-block;font:600 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.tag.dev{color:var(--teal)} .tag.fan{color:var(--amber)}
+</style>
+<div class="view" id="v-guides" hidden>
+  <div class="gtabs" role="group" aria-label="Guide topics">
+    <button type="button" data-gt="basics" aria-pressed="true">The basics</button>
+    <button type="button" data-gt="professions" aria-pressed="false">Professions</button>
+    <button type="button" data-gt="builds" aria-pressed="false">Which build</button>
+    <button type="button" data-gt="leveling" aria-pressed="false">Leveling fast</button>
+    <button type="button" data-gt="mods" aria-pressed="false">Mods and pity</button>
+    <button type="button" data-gt="fusion" aria-pressed="false">Deviant fusion</button>
+  </div>
+<div class="gt" data-gt="basics">
+  <section class="group">
+    <h2>How the game is organized</h2>
+    <p class="note">Three things to know before you pick a server.</p>
+    <div class="two">
+      <div class="box"><span class="n">STEP 1</span><h3>Pick a scenario</h3><p>A scenario is the world and rule set your server runs. Some are players against the world, some are players against players. The All scenarios tab has a one-liner for each.</p></div>
+      <div class="box"><span class="n">STEP 2</span><h3>Play through its phases</h3><p>Every server moves through phases over several weeks. Each phase unlocks harder content. The clocks on this page show when the next one lands.</p></div>
+      <div class="box"><span class="n">STEP 3</span><h3>Move on</h3><p>When a server wraps up, you sign up for the next scenario. Some things come with you and some do not, so check the list below first.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Before the reset</h2>
+    <p class="note">The short list worth doing before each clock runs out.</p>
+    <div class="two">
+      <div class="box yes"><h3>Every day</h3><ul><li>Market Bounties: use your free refreshes. They come back at the daily reset.</li></ul></div>
+      <div class="box yes"><h3>Every week</h3><ul><li>Commission board: finish any 5 to claim the whole board. A new board unlocks every 7 days.</li><li>Vendor selling limit: sell up to your cap before the vendor reset, Tuesdays at 06:00 UTC.</li></ul></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Before you change scenarios</h2>
+    <p class="note">From a currency guide covering the November 2026 version.</p>
+    <div class="two">
+      <div class="box yes"><h3>Comes with you</h3><ul><li>Starchrom</li><li>Crystgin</li><li>Mitsuko's Marks</li></ul></div>
+      <div class="box no"><h3>Does not come with you</h3><ul><li>Energy Links. Leftovers turn into Astral Sand, so spend them first.</li></ul></div>
+    </div>
+    <p class="src">Source: <a href="https://timesaver.gg/blog/once-human-currency-guide">Timesaver currency guide</a>.</p>
+  </section>
+  <section class="group">
+    <h2>What to expect in The Way of Winter</h2>
+    <div class="two">
+      <div class="box"><h3>The weather is the enemy</h3><p>Extreme cold and heat roll in on a timer. Thermal Towers keep you alive, and the server feeds the public tower Chaosium Hearts to clear an area and unlock rewards.</p></div>
+      <div class="box"><h3>Four phases</h3><p>Arctic Domain, Scattered Ash, A Glimmer of Hope, Break of Dawn. Harder dungeons and silos open as the phases advance.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Coming up</h2>
+    <div class="two">
+      <div class="box yes"><h3>Unknown Rift</h3><p>A solo PvE challenge event. It arrives with the December 30 update and runs through February 16, 2027, in Manibus, The Way of Winter, Endless Dream and Isles of Abyss.</p></div>
+      <div class="box yes"><h3>Manibus 2.0: stated by the developers</h3><ul><li>Scheduled for 2027.</li><li>More flight vehicles and an aerial combat mode.</li></ul></div>
+      <div class="box maybe"><h3>Manibus 2.0: reported by creators, not confirmed here</h3><ul><li>Three familiar regions joined into one map.</li><li>A first Pioneer Test in February 2027.</li><li>Helicopters as a new way to travel.</li></ul></div>
+    </div>
+  </section>
+</div>
+<div class="gt" data-gt="professions" hidden>
+  <section class="group">
+    <h2>Which profession?</h2>
+    <p class="lead">You pick one when you enter a new scenario. It changes how you cook, farm or travel with animals. It does not lock your weapons or your build, so there is no wrong answer for combat.</p>
+    <div class="two">
+      <div class="box yes"><h3>Chef</h3><p>Keeps two food buffs and two drink buffs running at once, and other players can order dishes from your stove. The easy first pick.</p></div>
+      <div class="box yes"><h3>Beastmaster</h3><p>Up to three animals out with you, and some of them you can ride. The most to learn, and the most company when you play alone.</p></div>
+      <div class="box yes"><h3>Gardener</h3><p>Plant crops out in the wild, up to 50 at a time, and grow combat crops for fights. For the people who love their base.</p></div>
+      <div class="box"><h3>Freelancer</h3><p>No perk at all. It is the "decide later" choice.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Can I change my mind?</h2>
+    <div class="two">
+      <div class="box no"><h3>Not in the middle of a scenario</h3><p>You choose again when you move to a new scenario. Until then you keep what you picked.</p></div>
+      <div class="box maybe"><h3>A Class Change Card is on the way</h3><p>The developers announced one in November 2026 and expect it in early 2027. No price or date yet.</p></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer">Timesaver classes guide</a> and the developers' <a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer">September 2026 class overhaul post</a>.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer"><b>Timesaver: every class explained</b><small>Fan guide, kept current with the patch notes</small></a></li>
+      <li><a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer"><b>Beastmaster overhaul</b><small>The developers' post, September 2026</small></a></li>
+      <li><span class="in"><b>Who makes what</b><small>Crew professions live in #who-makes-what on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="builds" hidden>
+  <section class="group">
+    <h2>Which build?</h2>
+    <p class="lead">Pick one kind of damage and finish it. A build you actually complete beats a better one you only half own.</p>
+    <div class="two">
+      <div class="box yes"><span class="n">START HERE</span><h3>Shrapnel</h3><p>Crit and weak spot damage, usually on the SOCR - The Last Valor. It pays you for aiming at heads, which you are doing anyway.</p></div>
+      <div class="box yes"><span class="n">MOST FORGIVING</span><h3>Power Surge</h3><p>Shock damage, usually on the MPS7 - Outer Space. Keep shooting and it works. Kind to shaky aim.</p></div>
+      <div class="box"><span class="n">SECOND BUILD</span><h3>Frost Vortex</h3><p>Crowd control, usually on the KAM - Abyss Glance. Great in groups and waves, with more to keep track of.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Four ways people waste a week</h2>
+    <div class="two">
+      <div class="box no"><ul><li>Swapping your main gun every few days. Your mods stay tuned to the old one.</li><li>Spreading Memetic points over several damage types.</li></ul></div>
+      <div class="box no"><ul><li>Following a 2024 calibration video. Calibration now goes in while you craft the weapon.</li><li>Skipping mods because the gun is low rarity. Mods are most of your damage.</li></ul></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer">Timesaver beginner build guide</a>. Rankings like these are player opinion, not a rule of the game.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer"><b>Timesaver: best beginner build</b><small>Fan guide, 2026</small></a></li>
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris damage calculator</b><small>Fan site. The calculator is for its supporters</small></a></li>
+      <li><span class="in"><b>Crew loadouts</b><small>What we run and what we would change, in #builds on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="leveling" hidden>
+  <section class="group">
+    <h2>Leveling fast</h2>
+    <p class="lead">The cap is 50, and your level starts over in each new seasonal scenario. In this order:</p>
+    <div class="two">
+      <div class="box yes"><ol>
+        <li><b>Drink EXP Medicine on day one.</b> It doubles your EXP for three real days. Buy it in the Eternaland shop with Astral Sand, four bottles per account. Do not drink one right before a break.</li>
+        <li><b>Main story first.</b> It is loaded with EXP early. Leave the dream base for later.</li>
+        <li><b>Clear the commission boards.</b> Start with the quick ones: cook, boil water, gather, craft.</li>
+        <li><b>Side stories and exploring.</b></li>
+        <li><b>Group content.</b> Strongholds, Monoliths, silos and public crisis events.</li>
+      </ol></div>
+      <div class="box"><h3>Joined late?</h3><p>Commissions do not expire during the season and a new board unlocks every week, so a server that has been open a while has a stack of boards waiting for you. That is most of how late joiners catch up.</p></div>
+      <div class="box"><h3>Power leveling with the crew</h3><p>Group content gives the biggest chunks and is far easier with company. Ask in #play-night on Discord and somebody will drag you through it.</p></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer">Timesaver leveling guide</a>. It has nothing specific to Endless Dream, so treat this as the general route.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer"><b>Timesaver: how to level up fast</b><small>Fan guide, checked against the November 2026 patch notes</small></a></li>
+      <li><span class="in"><b>Play night</b><small>Group runs get planned in #play-night on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="mods" hidden>
+  <section class="group">
+    <h2>Mods, the short version <span class="tag dev">From the devs</span></h2>
+    <p class="lead">Mods were rebuilt in January 2026, so most older videos are wrong now. Every mod has a level from 1 to 17, and its bonus stats are fixed. No more rerolling: a higher level is simply a better copy.</p>
+    <div class="two">
+      <div class="box"><h3>Where each level drops</h3><ul><li>Normal: levels 1 to 12</li><li>Hard: 7 to 15</li><li>Master: 8 to 17</li><li>Nightmare: 9 to 17</li><li>First Nightmare clear: 12 to 17</li></ul></div>
+      <div class="box"><h3>Duplicates turn into Mod Dust</h3><p>The game keeps your best copy of each mod and breaks lower duplicates into Mod Dust by itself. Dust is shared by every character on your account.</p></div>
+      <div class="box"><h3>Spend Dust at the Mod Shop</h3><p>It sells mod crates and restocks every week. Since the December 16 update it also sells General Mod Crates you choose yourself, to fill a hole in a build.</p></div>
+      <div class="box"><h3>Shiny mods</h3><p>Once you own a level 17 mod, there is a small chance of a Shiny copy from the hardest content. Same bonus stats, slightly stronger main stat.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>What "pity" means <span class="tag fan">Player-tested</span></h2>
+    <p class="note">The counter is in the game. The numbers behind it are worked out by players, so treat them as a good estimate.</p>
+    <div class="two">
+      <div class="box yes"><h3>Where to see it</h3><p>Open Inventory, then Mods, and look at the bottom right. You will find your current chance at a Legendary Mod Selection Crate and how many of your five guarantees you have used.</p></div>
+      <div class="box yes"><h3>How it builds</h3><p>Each reward that can drop the crate nudges your chance up until one drops. That uses a guarantee, and the five are shared across your account.</p></div>
+      <div class="box maybe"><h3>The numbers players quote</h3><ul><li>The chance reads "less than 1%" for a long time. That is normal.</li><li>A crate by about 140 eligible rewards at the latest.</li><li>One guarantee comes back each Monday.</li></ul></div>
+      <div class="box"><h3>After all five are used</h3><p>The game says the chance becomes extremely low. Farm something else until Monday.</p></div>
+    </div>
+    <p class="src">Mods: the developers' <a href="https://www.oncehuman.game/news/devBlog/20251212/40781_1276354.html" target="_blank" rel="noopener noreferrer">overhaul post</a>, <a href="https://www.oncehuman.game/news/devBlog/20260123/40781_1283429.html" target="_blank" rel="noopener noreferrer">mod FAQ</a> and <a href="https://www.oncehuman.game/news/update/20261216/40780_1323066.html" target="_blank" rel="noopener noreferrer">3.2.3 notes</a>. Pity: the <a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer">Paradox Gaming pity guide</a> (Nov 28, 2026), which credits Once Human World for the model. Checked Dec 28, 2026.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris: Mods and Pity</b><small>Fan site. Every mod, where it drops and the pity it gives</small></a></li>
+      <li><a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer"><b>Pity crates guide</b><small>Paradox Gaming, with what to farm for each kind of mod</small></a></li>
+      <li><a href="https://www.oncehuman.game/news/devBlog/20260123/40781_1283429.html" target="_blank" rel="noopener noreferrer"><b>Mod FAQ from the devs</b><small>Drop levels by difficulty, Shiny mods, Mod Dust</small></a></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="fusion" hidden>
+  <section class="group">
+    <h2>Deviant fusion</h2>
+    <p class="lead">Two parents and a few extras go into a Fusion Pod at your base, and five minutes later you get a new Deviant with a random mix of their type and traits.</p>
+    <div class="two">
+      <div class="box yes"><h3>Parents survive, once</h3><p>Fusing does not destroy the parents, but each one can only ever be a parent one time. The baby can be a parent later.</p></div>
+      <div class="box no"><h3>Materials are gone for good</h3><p>The extras you add can be Deviants, animals or furniture, and they are used up. Never put a favorite in a material slot.</p></div>
+      <div class="box"><h3>Trust the preview</h3><p>The pod shows each parent's chance of passing a trait down before you commit. Believe that screen over any percentage you read online.</p></div>
+      <div class="box"><h3>What 5/5 means</h3><p>Skill rating 5 and Activity rating 5, the best a Deviant can be. Skill is how well it does its job. Activity is how fast it recovers. Fusing no longer lowers Activity.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Tips from players <span class="tag fan">Player-tested</span></h2>
+    <div class="two">
+      <div class="box yes"><ul><li>Use two parents that both have the trait you want.</li><li>Add a material that has that trait too.</li><li>Practice on spares first, because each parent only gets one go.</li></ul></div>
+      <div class="box yes"><ul><li>Expect two or three generations to get there.</li><li>Fusion works in every scenario except RaidZone.</li></ul></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer">Timesaver fusion guide</a>, which quotes the patch notes, and the developers' <a href="https://www.oncehuman.game/news/official/20251024/40779_1266818.html" target="_blank" rel="noopener noreferrer">scenario notes</a>.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer"><b>Timesaver: fusion guide</b><small>Fan guide, how to keep the traits you want</small></a></li>
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris fusion simulator</b><small>Fan site. The simulator is for its supporters</small></a></li>
+      <li><span class="in"><b>Ask the crew</b><small>Somebody in #ask-wren or #who-makes-what has fused the thing you want</small></span></li>
+    </ul>
+  </section>
+</div>
+
+</div>
+
+<div class="skins"><span>Skin</span><button type="button" data-skin="outpost" aria-pressed="true">Outpost</button><button type="button" data-skin="wasteland" aria-pressed="false">Wasteland</button><button type="button" data-skin="terminal" aria-pressed="false">Terminal</button><button type="button" data-skin="night" aria-pressed="false">Night shift</button></div>
+
+<p class="foot">An unofficial fan page made by players. Not affiliated with Starry Studio or NetEase. Times are best efforts, so check in game before you plan around one.</p>
+
+</main>
+</div>
+<script>
+const TZ='America/Los_Angeles', DAY=86400000; // assumed server time zone
+function east(t){
+  const p={};
+  new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'})
+    .formatToParts(t).forEach(x=>p[x.type]=x.value);
+  return {y:+p.year,m:+p.month,d:+p.day,wd:p.weekday,h:+p.hour};
+}
+// Next time the Eastern calendar day passes test() at the given Eastern hour.
+function nextEast(test,hour){
+  const now=Date.now();
+  for(let i=0;i<50;i++){
+    const e=east(now+i*DAY);
+    if(!test(e)) continue;
+    for(const off of [8,7]){
+      const c=Date.UTC(e.y,e.m-1,e.d,hour+off);
+      if(east(c).h===hour && c>now) return c;
+    }
+  }
+  return now+DAY;
+}
+const OPEN={
+  sat:()=>nextEast(e=>e.wd==='Sat',8),
+  tuesat:()=>nextEast(e=>e.wd==='Tue'||e.wd==='Sat',8),
+  half:()=>nextEast(e=>e.d===1||e.d===15,8)
+};
+const OPENTXT={sat:'Every Saturday',tuesat:'Tue and Sat',half:'1st and 15th'};
+const utcNext=hs=>{const d=new Date(),base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),c=[];for(const dd of [0,1])for(const h of hs)c.push(base+dd*DAY+h*3600000);return c.filter(t=>t>Date.now()).sort((a,b)=>a-b)[0];};
+const utcWeekly=(wd,h)=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)+((wd-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;};
+const clocks=[
+  {key:'wkreset',box:'resets',name:'Weekly reset',next:()=>utcWeekly(1,13),span:7*DAY,tag:'Mondays 13:00 UTC'},
+  {key:'devbox',box:'resets',name:'Deviation box reset',next:()=>utcNext([7]),span:DAY,tag:'Daily 07:00 UTC'},
+  {key:'loot',box:'resets',name:'Loot reset',next:()=>utcNext([0,4,8,12,16,20]),span:4*3600000,tag:'Every 4 hours'},
+  {key:'med',box:'resets',name:'Med bag reset',next:()=>utcNext([7,19]),span:12*3600000,tag:'07:00 and 19:00 UTC'},
+  {key:'weather',box:'live',name:'Extreme weather arrives',at:1798552800000,span:7*DAY,tag:'One-time'},
+  {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
+  {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
+  {key:'weekly',box:'resets',name:'Next commission board',next:()=>nextEast(e=>e.wd==='Sat',6),span:7*DAY,tag:'Every 7 days, likely',sample:true},
+  {key:'vendor',box:'resets',name:'Vendor reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),6)+((2-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;},span:7*DAY,tag:'Tuesdays 06:00 UTC'},
+  {key:'maint',box:'live',name:'Next maintenance',next:()=>{let t=Date.UTC(2026,11,30,23);while(t+2*3600000<=Date.now())t+=14*DAY;return t;},span:14*DAY,tag:'Every other Wednesday'},
+  {key:'dream',box:'dreamDials',name:'Next Endless Dream servers',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
+  {key:'s-dream',box:'servers',name:'Endless Dream',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
+  {key:'s-isles',box:'servers',name:'Isles of Abyss',next:OPEN.tuesat,span:4*DAY,tag:OPENTXT.tuesat},
+  {key:'s-sat',box:'servers',name:'Manibus, Way of Winter, Deviation, Prismverse\u2019s Clash',next:OPEN.sat,span:7*DAY,tag:OPENTXT.sat},
+  {key:'s-evo',box:'servers',name:'Evolution\u2019s Call',next:OPEN.half,span:16*DAY,tag:OPENTXT.half}
+];
+const byKey={}; clocks.forEach(c=>byKey[c.key]=c);
+const scenarios=[
+  {n:'Endless Dream',t:'PvE',d:'Shifting Dream Zones that the whole server works together to clear. Good for big fights with friends.',o:'sat',ours:'Headed here'},
+  {n:'The Way of Winter',t:'PvE',d:'Swings between deadly cold and heat, Thermal Towers to survive them, and a server-wide fight against the Chaosweaver.',o:'sat',ours:'We are here'},
+  {n:'Manibus',t:'PvE',d:'The classic Nalcott run: team up, get strong, push back Manibus. Fits anyone with a little survival time.',o:'sat'},
+  {n:'Deviation: Survive, Capture, Preserve',t:'PvE',d:'Catch Deviations, build a team out of them and take on the Deviation League.',o:'sat'},
+  {n:'Isles of Abyss',t:'',d:'No notes gathered yet.',o:'tuesat'},
+  {n:'Evolution\u2019s Call',t:'PvP',d:'Warbands fighting each other over frontier resources.',o:'half'},
+  {n:'Prismverse\u2019s Clash',t:'PvP',d:'Two factions battling over Prism Deviations and Prism Energy.',o:'sat'}
+];
+const phases=[
+  {r:'I',n:'Aberrated Ascension',full:3,fast:2,kills:3,u:'Nightmare Tubes and Dream Zone resources open.'},
+  {r:'II',n:'Strange Dream',full:5,fast:3,kills:7,u:'Hard dungeons and the first challenge chapter.'},
+  {r:'III',n:'Ominous Corrosion',full:7,fast:5,kills:13,u:'Pro and Nightmare dungeons, high-risk public events.'},
+  {r:'IV',n:'Elusive Reality',full:8,fast:6,kills:20,u:'Better multiplier on essential materials.'},
+  {r:'V',n:'Endless Shadows',full:8,fast:5,kills:28,u:'Last challenge chapter. The ending depends on total kills.'},
+  {r:'VI',n:'Endless Dream',full:0,fast:0,kills:0,u:'The finale. Its length is not published.'}
+];
+const C=2*Math.PI*50, NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function mk(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;}
+function ticks(g,cx,cy,r1,r2,n){
+  for(let i=0;i<n;i++){
+    const a=i/n*2*Math.PI, l=document.createElementNS(NS,'line');
+    l.setAttribute('class','tick');
+    l.setAttribute('x1',cx+Math.sin(a)*r1); l.setAttribute('y1',cy-Math.cos(a)*r1);
+    l.setAttribute('x2',cx+Math.sin(a)*r2); l.setAttribute('y2',cy-Math.cos(a)*r2);
+    g.appendChild(l);
+  }
+}
+ticks($('nowTicks'),50,50,38,43,12);
+clocks.forEach(c=>{
+  const el=mk('article','clock'+(c.sample?' sample':''));
+  el.innerHTML=
+    '<svg viewBox="0 0 120 120" role="img" aria-hidden="true">'+
+      '<circle class="ring-bg" cx="60" cy="60" r="50"/>'+
+      '<circle class="ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="'+C+'" stroke-dashoffset="0"/>'+
+      '<g class="tk"></g>'+
+      '<line class="hand" x1="60" y1="22" x2="60" y2="14"/>'+
+      '<text class="read" x="60" y="62" text-anchor="middle">--</text>'+
+      '<text class="sub" x="60" y="78" text-anchor="middle">TO GO</text>'+
+    '</svg>'+
+    '<h3></h3><div class="when"></div><span class="tag"></span>';
+  el.querySelector('h3').textContent=c.name;
+  el.querySelector('.tag').textContent=c.tag;
+  ticks(el.querySelector('.tk'),60,60,40,43,12);
+  $(c.box).appendChild(el);
+  c.el=el; c.target=c.at||c.next();
+});
+scenarios.forEach(s=>{
+  const el=mk('article','sc'+(s.ours?' ours':'')), hd=mk('div','hd');
+  hd.appendChild(mk('h3','',s.n));
+  if(s.t) hd.appendChild(mk('span','pill'+(s.t==='PvP'?' pvp':''),s.t));
+  el.appendChild(hd);
+  if(s.ours) el.appendChild(mk('span','gold',s.ours));
+  el.appendChild(mk('p','',s.d));
+  const op=mk('div','op'); s.b=mk('b','','--'); s.w=mk('span','dim','');
+  op.append(mk('span','','Next servers in'),s.b,s.w); el.appendChild(op);
+  $('cards').appendChild(el);
+});
+phases.forEach(p=>{
+  const el=mk('article','ph'+(p.full?'':' last'));
+  el.appendChild(mk('span','num','PHASE '+p.r));
+  el.appendChild(mk('h3','',p.n));
+  const len=mk('div','len',p.full?p.full+' days ':'Open-ended');
+  if(p.full) len.appendChild(mk('small','','('+p.fast+' at the fastest)'));
+  el.appendChild(len);
+  p.s=mk('div','start',''); el.appendChild(p.s);
+  if(p.kills) el.appendChild(mk('p','','Ends early at '+p.kills+' Eternal Dreamer kills.'));
+  el.appendChild(mk('p','',p.u));
+  $('phases').appendChild(el);
+});
+const pad=n=>String(n).padStart(2,'0');
+const fmtWhen=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const fmtDay=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
+function short(left){
+  if(left<=0) return 'Already happened';
+  const t=Math.floor(left/1000), d=Math.floor(t/86400), h=Math.floor(t%86400/3600), m=Math.floor(t%3600/60), s=t%60;
+  return d>0 ? d+'d '+h+'h' : h>0 ? h+'h '+m+'m' : m+'m '+pad(s)+'s';
+}
+function draw(){
+  const now=Date.now(), d=new Date(now);
+  const s=d.getSeconds(), m=d.getMinutes(), h=d.getHours();
+  $('hS').setAttribute('transform','rotate('+s*6+' 50 50)');
+  $('hM').setAttribute('transform','rotate('+(m*6+s/10)+' 50 50)');
+  $('hH').setAttribute('transform','rotate('+((h%12)*30+m/2)+' 50 50)');
+  $('nowT').textContent=d.toLocaleTimeString();
+  document.querySelectorAll('[data-now]').forEach(e=>{e.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});});
+  clocks.forEach(c=>{
+    if(c.next && c.target<=now) c.target=c.next();
+    const left=c.target-now, el=c.el;
+    const read=el.querySelector('.read'), sub=el.querySelector('.sub');
+    el.querySelector('.when').textContent=fmtWhen.format(c.target);
+    if(left<=0){
+      el.classList.add('done'); el.classList.remove('soon');
+      read.textContent='Done'; sub.textContent='ALREADY HAPPENED';
+      el.querySelector('.ring').setAttribute('stroke-dashoffset',C);
+      return;
+    }
+    const t=Math.floor(left/1000), dd=Math.floor(t/86400), hh=Math.floor(t%86400/3600), mm=Math.floor(t%3600/60), ss=t%60;
+    read.textContent=dd>0 ? dd+'d '+pad(hh)+':'+pad(mm) : pad(hh)+':'+pad(mm)+':'+pad(ss);
+    el.classList.toggle('soon',left<3600000);
+    el.querySelector('.ring').setAttribute('stroke-dashoffset',C*(1-Math.min(1,left/c.span)));
+    el.querySelector('.hand').style.transform='rotate('+((60-ss)%60)*6+'deg)';
+  });
+  document.querySelectorAll('[data-short]').forEach(e=>{e.textContent=short(byKey[e.dataset.short].target-now);});
+  document.querySelectorAll('[data-when]').forEach(e=>{e.textContent=fmtWhen.format(byKey[e.dataset.when].target);});
+  document.querySelectorAll('[data-lcd]').forEach(e=>{
+    const left=byKey[e.dataset.lcd].target-now;
+    if(left<=0){e.textContent='00:00:00';return;}
+    const t=Math.floor(left/1000), dd=Math.floor(t/86400), hh=Math.floor(t%86400/3600), mm=Math.floor(t%3600/60), ss=t%60;
+    e.textContent=dd>0 ? dd+'d '+pad(hh)+':'+pad(mm) : pad(hh)+':'+pad(mm)+':'+pad(ss);
+  });
+  scenarios.forEach(sc=>{const t=OPEN[sc.o](); sc.b.textContent=short(t-now); sc.w.textContent=fmtWhen.format(t)+' \u00b7 '+OPENTXT[sc.o];});
+  let at=byKey.dream.target;
+  phases.forEach(p=>{p.s.textContent='Starts '+fmtDay.format(at); at+=p.full*DAY;});
+}
+function topic(t){
+  const all=[...document.querySelectorAll('.gt')]; if(!all.some(e=>e.dataset.gt===t)) t='basics';
+  all.forEach(e=>{e.hidden=e.dataset.gt!==t;});
+  document.querySelectorAll('.gtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gt===t)));
+}
+function show(v){
+  const parts=String(v||'').split('/'); v=parts[0]; if(v==='guides') topic(parts[1]||'basics');
+  if(!$('v-'+v)) v='winter';
+  document.querySelectorAll('.view').forEach(e=>{e.hidden=e.id!=='v-'+v;});
+  document.querySelectorAll('.onair,.deck,#todo').forEach(e=>{e.hidden=v!=='winter';});
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view); try{location.hash=b.dataset.view;}catch(e){}}));
+document.querySelectorAll('.gtabs button').forEach(b=>b.addEventListener('click',()=>{topic(b.dataset.gt); try{location.hash='guides/'+b.dataset.gt;}catch(e){}}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||'winter');
+try{
+  const z=Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g,' ');
+  $('nowZ').textContent=z;
+  document.querySelectorAll('[data-tz]').forEach(e=>{e.textContent='Time zone: '+z;});
+  document.querySelectorAll('[data-tzname]').forEach(e=>{e.textContent=z;});
+}catch(e){}
+function skin(s){
+  document.body.dataset.skin=s;
+  document.querySelectorAll('.skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===s));
+  try{localStorage.setItem('nest-skin',s);}catch(e){}
+}
+document.querySelectorAll('.skins button').forEach(b=>b.addEventListener('click',()=>skin(b.dataset.skin)));
+let skin0='outpost'; try{skin0=localStorage.getItem('nest-skin')||skin0;}catch(e){}
+skin(skin0);
+draw(); setInterval(draw,1000);
+
+/* Announcements: read from announcements.json, which the house copies out of the #announcements Discord channel. */
+(function(){
+  const note=$('bbNote'), list=$('bbList');
+  let last='';
+  function safeImg(p){return typeof p==='string'&&/^ann\/[\w.\-]+$/.test(p)?p:'';}
+  function render(ps){
+    ps=ps.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(+b.at||0)-(+a.at||0));
+    window.NEST_LATEST=ps.slice().sort((a,b)=>(+b.at||0)-(+a.at||0))[0]||null; if(window.nestRadioTick) window.nestRadioTick();
+    list.replaceChildren();
+    ps.forEach(p=>{
+      const devs=p.kind==='devs', el=mk('article','post'+(devs?' devs':''));
+      const meta=mk('div','meta');
+      meta.appendChild(mk('span','kind',devs?'From the devs':'From the hive'));
+      if(p.pinned) meta.appendChild(mk('span','pinned','Pinned'));
+      if(+p.at) meta.appendChild(mk('span','',fmtWhen.format(+p.at)));
+      if(typeof p.by==='string'&&p.by) meta.appendChild(mk('span','','Posted by '+p.by));
+      el.appendChild(meta);
+      el.appendChild(mk('h3','',String(p.title||'Untitled')));
+      const img=safeImg(p.img);
+      if(img){const im=document.createElement('img'); im.src=img; im.alt='Poster: '+String(p.title||''); im.loading='lazy'; el.appendChild(im);}
+      const body=String(p.body||'');
+      if(body){
+        const b=mk('p','body',body); el.appendChild(b);
+        if(body.length>600||body.split('\n').length>12){
+          b.classList.add('clamp');
+          const t=mk('button','bb-btn','Show more'); t.type='button'; t.setAttribute('aria-expanded','false');
+          t.addEventListener('click',()=>{const open=!b.classList.toggle('clamp'); t.textContent=open?'Show less':'Show more'; t.setAttribute('aria-expanded',String(open));});
+          el.appendChild(t);
+        }
+      }
+      if(typeof p.link==='string'&&/^https:\/\//i.test(p.link)){const a=mk('a','','Open the link'); a.href=p.link; a.target='_blank'; a.rel='noopener noreferrer'; el.appendChild(a);}
+      list.appendChild(el);
+    });
+    note.textContent=ps.length?'News from the devs and from the hive, newest first.':'Nothing posted yet.';
+  }
+  let evs=[];
+  function setEvents(list){evs=list.filter(e=>e&&+e.start).sort((a,b)=>a.start-b.start); tick();}
+  function tick(){
+    const now=Date.now(), e=evs.find(x=>(+x.end||(+x.start+3*3600000))>now);
+    $('pnLcd').hidden=!e; $('pnBlk').hidden=!e;
+    if(!e) return;
+    const left=+e.start-now;
+    if(left<=0) $('pnD').textContent='LIVE NOW';
+    else{const t=Math.floor(left/1000), dd=Math.floor(t/86400), hh=Math.floor(t%86400/3600), mm=Math.floor(t%3600/60), ss=t%60;
+      $('pnD').textContent=dd>0 ? dd+'d '+pad(hh)+':'+pad(mm) : pad(hh)+':'+pad(mm)+':'+pad(ss);}
+    $('pnW').textContent=fmtWhen.format(+e.start);
+    $('pnName').textContent=String(e.name||'Play night');
+    const bits=[fmtWhen.format(+e.start)]; if(e.where) bits.push(String(e.where)); if(+e.going>0) bits.push(e.going+' going');
+    $('pnInfo').textContent=bits.join(' \u00b7 ');
+    $('pnDesc').textContent=String(e.desc||''); $('pnDesc').hidden=!e.desc;
+  }
+  setInterval(tick,1000);
+  async function load(){
+    try{
+      const r=await fetch('announcements.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});
+      if(!r.ok) throw 0;
+      const txt=await r.text();
+      if(txt===last) return;
+      const d=JSON.parse(txt);
+      last=txt; render(Array.isArray(d.posts)?d.posts:[]); setEvents(Array.isArray(d.events)?d.events:[]);
+    }catch(e){ if(!last) note.textContent='Announcements cannot be reached right now.'; }
+  }
+  load(); setInterval(load,120000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) load();});
+})();
+</script>
+<script>
+/* PREVIEW: the "right now" strip, and the phase strip. Each scenario lists its own phases and its own extras. */
+(function(){
+  const SCEN={
+    winter:{name:'The Way of Winter',now:1,endKey:'phase2',
+      phases:['Arctic Domain','Scattered Ash','A Glimmer of Hope','Break of Dawn'],
+      info:[
+        {h:'Now open',t:'Pro-mode Dungeons and Securement Silos (Nightmare)',gold:true},
+        {h:'Extreme weather',key:'weather',pre:'Rolls in ',post:'Thermal Towers keep you alive.'},
+        {h:'Market Bounties',t:'Free refreshes come back at the daily reset.'},
+        {h:'Unknown Rift',t:'Solo PvE challenge event. Starts with the Dec 30 update, runs through Feb 16, 2027.'}
+      ]}
+  };
+  const SC=SCEN.winter;
+  const QUIPS=['Hydrate. The Dream Zones are not going anywhere.','Somebody feed the Deviants.','If it glows, do not lick it.','Sell your junk before the vendor forgets you.','Stay warm out there, the cold is not kidding.','Go be useful. Or at least be loud.','Check your ammo before you check your ego.'];
+  const LOCK='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>';
+  function part(h){return h<5?'Late one':h<12?'Morning':h<17?'Afternoon':'Evening';}
+  function b(t){const e=document.createElement('b'); e.textContent=t; return e;}
+  function say(el,bits){el.replaceChildren(); bits.forEach(x=>el.append(typeof x==='string'?document.createTextNode(x):x));}
+  const left=k=>byKey[k].target-Date.now();
+  function phases(){
+    const ol=$('phasebar'); ol.replaceChildren();
+    SC.phases.forEach((n,i)=>{
+      const li=document.createElement('li'), nm=mk('span','nm'), st=mk('span','st');
+      const num=b(String(i+1).padStart(2,'0'));
+      if(i>SC.now){li.className='lock'; nm.insertAdjacentHTML('beforeend',LOCK);}
+      nm.append(num,document.createTextNode(n));
+      if(i<SC.now){li.className='done'; st.textContent='Done';}
+      else if(i===SC.now){li.className='now'; li.setAttribute('aria-current','step');
+        const l=left(SC.endKey);
+        if(l>0) say(st,['Ends in ',b(short(l)),' \u00b7 '+fmtWhen.format(byKey[SC.endKey].target)]); else st.textContent='Wrapping up';}
+      else st.textContent=i===SC.now+1&&left(SC.endKey)>0?'Opens '+fmtWhen.format(byKey[SC.endKey].target):'Locked';
+      li.append(nm,st); ol.appendChild(li);
+    });
+    const box=$('phaseinfo'); box.replaceChildren();
+    SC.info.forEach(it=>{
+      if(it.key&&left(it.key)<=0) return;
+      const d=mk('div','blk'), p=document.createElement('p');
+      d.appendChild(mk('h3','',it.h));
+      if(it.key){p.append(document.createTextNode(it.pre),mk('span','tm',short(left(it.key))),document.createTextNode(' \u00b7 '+fmtWhen.format(byKey[it.key].target)+'. '),mk('span','dim',it.post||''));}
+      else{p.textContent=it.t; p.className=it.gold?'gold':'dim';}
+      d.appendChild(p); box.appendChild(d);
+    });
+  }
+  function tick(){
+    const d=new Date();
+    $('oaTime').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' your time';
+    const bits=[part(d.getHours())+', Metas. Daily reset lands in ',b(short(left('daily'))),'.'];
+    SC.info.forEach(it=>{ if(it.key&&left(it.key)>0) bits.push(' '+it.h+' '+it.pre.toLowerCase(),b(short(left(it.key))),' from now.'); });
+    if(left(SC.endKey)>0) bits.push(' Phase '+(SC.now+1)+' wraps in ',b(short(left(SC.endKey))),'.');
+    if(left('maint')>0&&left('maint')<3*DAY) bits.push(' Servers go down for maintenance in ',b(short(left('maint'))),'.');
+    if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
+    bits.push(' '+QUIPS[d.getDay()]);
+    say($('brief'),bits);
+    /* Signal cards: what is new, when we play next, and where to go from here. */
+    const L=window.NEST_LATEST, pn=!$('pnBlk').hidden, sweat=document.body.dataset.lane==='sweat';
+    const cards=[
+      ['Latest word', L?String(L.title||'Announcement'):'Nothing posted yet', L&&+L.at?fmtWhen.format(+L.at)+'. Tap to read it.':'News from the devs and the hive lands here.', 'news'],
+      ['Play night', pn?$('pnName').textContent:'Not on the calendar yet', pn?$('pnW').textContent:'Ask in #play-night on Discord.', 'play'],
+      sweat?['Next move','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
+    ];
+    const sg=JSON.stringify(cards);
+    if(sg!==tick.sg){ tick.sg=sg; const ul=$('three'); ul.replaceChildren();
+      cards.forEach(([k,t,sub,go])=>{const li=document.createElement('li'), bt=document.createElement('button'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); bt.type='button'; bt.dataset.go=go; i.textContent=k; w.textContent=t; sm.textContent=sub; w.appendChild(sm); bt.append(i,w); li.appendChild(bt); ul.appendChild(li);}); }
+    phases();
+  }
+  $('three').addEventListener('click',e=>{const bt=e.target.closest('button[data-go]'); if(!bt) return; const go=bt.dataset.go;
+    if(go==='dream'||go==='guides'){show(go); document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});}
+    else{show('winter'); const el=go==='play'&&!$('pnBlk').hidden?$('pnBlk'):$('bulletin'); el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  function lane(v){document.body.dataset.lane=v; document.querySelectorAll('.lane button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lane===v))); try{localStorage.setItem('nest-lane',v);}catch(e){} if(tick.sg!==undefined) tick();}
+  document.querySelectorAll('.lane button').forEach(x=>x.addEventListener('click',()=>lane(x.dataset.lane)));
+  let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
+  $('scName').textContent=SC.name;
+  lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000); window.nestRadioTick=tick;
+})();
+</script>
+<script>
+(function(){
+  /* Reset checklist. A tick is stored with the start of its reset period, so it reads as unticked once that period rolls over. */
+  const root=document.getElementById('ck'); if(!root) return;
+  const DAY=864e5, KEY='nest-ticks', SKEY='nest-streak';
+  const dayStart=(t)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(s>t)s-=DAY;return s;};
+  const weekStart=(t,wd,h)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-((d.getUTCDay()-wd+7)%7)*DAY;if(s>t)s-=7*DAY;return s;};
+  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,2,6)};
+  const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
+  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
+    newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Tuesday.'};
+  /* Each player's own edits: items they added and hive items they hid. Kept in this browser only. */
+  const MKEY='nest-mine';
+  const mine=()=>{const m=read(MKEY); return {items:Array.isArray(m.items)?m.items:[], hidden:Array.isArray(m.hidden)?m.hidden:[]};};
+  let boxes=[], sig='', cur=null;
+  function build(L){
+    cur=L; const m=mine();
+    const hive=(L.checklist||[]).filter(x=>x&&x.id&&x.text&&start[x.resets]);
+    const own=m.items.filter(x=>x&&x.id&&x.text&&start[x.resets]).map(x=>({id:x.id,text:x.text,resets:x.resets,own:true}));
+    const hid=hive.filter(x=>m.hidden.includes(x.id)).length;
+    const items=hive.filter(x=>!m.hidden.includes(x.id)).concat(own);
+    const s=JSON.stringify([items,hid]); if(s===sig) return; sig=s;
+    const day=document.getElementById('ckDay'), wk=document.getElementById('ckWeek'); day.replaceChildren(); wk.replaceChildren();
+    items.forEach(x=>{const row=document.createElement('div'), l=document.createElement('label'), i=document.createElement('input'), t=document.createElement('span'), x2=document.createElement('button');
+      row.className='ck-row'; l.className='ck-i'; i.type='checkbox'; i.dataset.ck=x.id; i.dataset.per=x.resets; t.textContent=x.text;
+      if(CLEARS[x.resets]){const e=document.createElement('em'); e.textContent=' '+CLEARS[x.resets]; t.appendChild(e);}
+      if(x.own){const e=document.createElement('em'); e.className='ck-own'; e.textContent='yours'; t.appendChild(e);}
+      x2.type='button'; x2.className='ck-x'; x2.textContent='\u00d7'; x2.dataset.rm=x.id; x2.dataset.own=x.own?'1':''; x2.setAttribute('aria-label',(x.own?'Delete: ':'Hide: ')+x.text); x2.title=x.own?'Delete':'Hide from my list';
+      l.append(i,t); row.append(l,x2); (x.resets==='day'?day:wk).appendChild(row);});
+    day.parentNode.hidden=!day.children.length; wk.parentNode.hidden=!wk.children.length;
+    const back=document.getElementById('ckBack'); back.hidden=!hid; back.textContent='Bring back the '+hid+' hive '+(hid===1?'item':'items')+' you hid';
+    boxes=[...root.querySelectorAll('input[data-ck]')]; last=-1;
+  }
+  root.addEventListener('click',e=>{const t=e.target;
+    if(t.dataset&&t.dataset.rm){const m=mine(); if(t.dataset.own){m.items=m.items.filter(x=>x.id!==t.dataset.rm); const k=read(KEY); delete k[t.dataset.rm]; write(KEY,k);} else if(!m.hidden.includes(t.dataset.rm)) m.hidden.push(t.dataset.rm); write(MKEY,m); build(cur); draw();}
+    if(t.id==='ckBack'){const m=mine(); m.hidden=[]; write(MKEY,m); build(cur); draw();}
+  });
+  document.getElementById('ckAdd').addEventListener('submit',e=>{e.preventDefault(); const inp=document.getElementById('ckText'), txt=inp.value.replace(/\s+/g,' ').trim().slice(0,80); if(!txt) return;
+    const m=mine(); if(m.items.length>=20){document.getElementById('ckSay').textContent='Twenty of your own is the cap. Delete one first.'; return;}
+    m.items.push({id:'my-'+Date.now().toString(36),text:txt,resets:document.getElementById('ckPer').value==='week'?'week':'day'}); write(MKEY,m); inp.value=''; build(cur); draw();});
+  async function pull(){
+    let L=window.NEST_LISTS||FALLBACK;
+    try{const r=await fetch('lists.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.checklist)) L=j;}}catch(e){}
+    window.NEST_LISTS=L; build(L); draw(); if(window.nestRadioTick) window.nestRadioTick();
+  }
+  const lines=[
+    ['Nothing ticked yet. The reset is not going to wait for you.','A blank list. Bold strategy.','The list is short. Suspiciously doable.'],
+    ['Off the mark. Do not get cocky.','A start. Wren has noted it.'],
+    ['Over halfway. Smug is within reach.','So close you can smell the reset.'],
+    ['All done. Go touch grass, or shoot something, your call.','Clean sweep. The outpost is proud, and slightly surprised.']
+  ];
+  var last=-1;
+  function draw(){
+    if(!boxes.length){document.getElementById('ckNum').textContent='0'; return;}
+    const now=Date.now(), ticks=read(KEY); let n=0;
+    boxes.forEach(b=>{const on=ticks[b.dataset.ck]===start[b.dataset.per](now); b.checked=on; if(on)n++;});
+    document.getElementById('ckArc').style.strokeDasharray=(n/boxes.length*100)+' 100';
+    document.getElementById('ckNum').textContent=n+'/'+boxes.length;
+    root.classList.toggle('all',n===boxes.length);
+    if(n!==last){const set=lines[n===0?0:n===boxes.length?3:n/boxes.length<=.5?1:2]; document.getElementById('ckSay').textContent=set[Math.floor(now/DAY)%set.length]; last=n;}
+    /* Streak: days in a row with every daily item ticked. */
+    const st=read(SKEY), today=dayStart(now), daily=boxes.filter(b=>b.dataset.per==='day');
+    if(daily.length && daily.every(b=>b.checked) && st.last!==today){st.count=(st.last===today-DAY?(st.count||0):0)+1; st.last=today; write(SKEY,st);}
+    const live=st.last===today||st.last===today-DAY?st.count||0:0;
+    document.getElementById('ckStreak').textContent=live>1?live+' days in a row on the dailies.':live===1?'Day one of a streak.':'';
+  }
+  root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
+  window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+})();
+</script>
+</body>
+</html>
