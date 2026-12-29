@@ -224,6 +224,29 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
 .my-t.done{border-color:#6fd6ff!important;animation:myDone 1s steps(2) infinite}
 .my-t.done .d{color:#fff!important}
 @keyframes myDone{50%{box-shadow:inset 0 0 18px rgba(0,0,0,.85),0 0 0 2px rgba(111,214,255,.55)}}
+/* Round 6 (Dec 29): feedback strip, Next stop in both lanes, pop-out timers. */
+.fb{border-radius:22px;padding:18px 22px;background:linear-gradient(160deg,#2a2819,#1c1a13);border-left:4px solid var(--amber)}
+.fb h2{font-size:1.1rem;margin:0 0 6px}
+.fb p{margin:0;color:var(--muted);max-width:70ch}
+.fb b{color:var(--ink)}
+body[data-lane="new"] .deck .grp.pale{display:block!important;order:2;flex:1 1 140px}
+.pop-btn{font:600 .62rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin-left:8px;cursor:pointer;vertical-align:middle}
+.pop-btn:hover{color:var(--ink);border-color:var(--amber)}
+.pop-btn:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.pop-hint{flex:0 0 100%;order:9;margin:0;font-size:.78rem;color:var(--muted)}
+.deck .lcd{cursor:default}
+/* inside the floating window */
+body.popbody{margin:0;padding:8px;min-height:0;background-color:#141209}
+.pop{display:flex;flex-wrap:wrap;gap:8px}
+.pop .pop-i{position:relative;flex:1 1 130px!important;min-width:120px}
+.pop .pop-i .lcd{width:100%;box-sizing:border-box;padding:9px 8px 7px}
+.pop .pop-i:has(.lcd.lead){order:-1}
+.pop .pop-i .lcd .d{font-size:1.12rem}
+.pop .pop-i .lcd .t{font-size:.64rem;margin-top:5px;letter-spacing:.1em}
+.pop .pop-i .lcd .w{font-size:.66rem}
+.pop .pop-rm{position:absolute;top:2px;right:4px;z-index:2;width:22px;height:22px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;opacity:.35}
+.pop .pop-i:hover .pop-rm,.pop .pop-rm:focus-visible{opacity:1}
+.pop-empty{color:var(--muted);font-size:.85rem;padding:10px}
 /* Tools rail, round 5: each button opens its own short list of links (tools.json). */
 .rail-list{display:contents}
 button.rl{font:inherit;text-align:left;background:none;cursor:pointer;width:100%}
@@ -323,7 +346,7 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
   <button role="tab" data-view="scenarios" aria-selected="false">All scenarios<small>Openings and one-liners</small></button>
   <button role="tab" data-view="guides" aria-selected="false">Guides<small>New here? Start with this</small></button>
 </nav>
-<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot reset first (med bags and deviation boxes removed), a taller Tools rail with new buttons (Builds, Mods, Map, Deviants, Professions) that open a short list of links, and a checklist per character. <a href="./">The live dashboard</a> is unchanged.</p>
+<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot reset first (med bags and deviation boxes removed), a taller Tools rail with new buttons (Builds, Mods, Map, Deviants, Professions) that open a short list of links, a checklist per character, pop-out timers, and a feedback strip at the bottom. <a href="./">The live dashboard</a> is unchanged.</p>
 <section class="onair" aria-label="Right now">
   <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
     <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
@@ -341,8 +364,8 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
     <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
   </div></div>
-  <div class="grp pale"><h2>Elsewhere</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
+  <div class="grp pale"><h2>Next stop</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w">Where we are headed</div><div class="w" data-when="dream"></div></div>
   </div></div>
   <div class="grp mine wide" id="myGrp"><h2>Your timers <span class="my-hint">only on this device</span></h2>
     <div class="row" id="myRow"></div>
@@ -847,6 +870,11 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
 
 </div>
 
+<section class="fb" aria-label="Feedback">
+  <h2>Spot something off? Know a better link?</h2>
+  <p>This page is built by the crew. Post a correction, a link or an idea in <b>#dashboard-desk</b> on The Nest Discord. An officer gives it a checkmark, and the good stuff lands here with your name on it.</p>
+</section>
+
 <div class="skins"><span>Skin</span><button type="button" data-skin="outpost" aria-pressed="true">Outpost</button><button type="button" data-skin="wasteland" aria-pressed="false">Wasteland</button><button type="button" data-skin="terminal" aria-pressed="false">Terminal</button><button type="button" data-skin="night" aria-pressed="false">Night shift</button></div>
 
 <p class="foot">An unofficial fan page made by players. Not affiliated with Starry Studio or NetEase. Times are best efforts, so check in game before you plan around one.</p>
@@ -1164,6 +1192,7 @@ draw(); setInterval(draw,1000);
     const bits=[part(d.getHours())+', Metas. Daily reset lands in ',b(short(left('daily'))),'.'];
     SC.info.forEach(it=>{ if(it.key&&left(it.key)>0) bits.push(' '+it.h+' '+it.pre.toLowerCase(),b(short(left(it.key))),' from now.'); });
     if(left(SC.endKey)>0) bits.push(' Phase '+(SC.now+1)+' wraps in ',b(short(left(SC.endKey))),'.');
+    if(left('dream')>0) bits.push(' Endless Dream opens in ',b(short(left('dream'))),', and that is where we are headed.');
     if(left('maint')>0&&left('maint')<3*DAY) bits.push(' Servers go down for maintenance in ',b(short(left('maint'))),'.');
     if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
     bits.push(' '+QUIPS[d.getDay()]);
@@ -1173,7 +1202,7 @@ draw(); setInterval(draw,1000);
     const cards=[
       ['Latest word', L?String(L.title||'Announcement'):'Nothing posted yet', L&&+L.at?fmtWhen.format(+L.at)+'. Tap to read it.':'News from the devs and the hive lands here.', 'news'],
       ['Play night', pn?$('pnName').textContent:'Not on the calendar yet', pn?$('pnW').textContent:'Ask in #play-night on Discord.', 'play'],
-      sweat?['Next move','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
+      sweat||left('dream')>0?['Next stop','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
     ];
     const sg=JSON.stringify(cards);
     if(sg!==tick.sg){ tick.sg=sg; const ul=$('three'); ul.replaceChildren();
@@ -1291,6 +1320,85 @@ draw(); setInterval(draw,1000);
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
   window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+})();
+</script>
+<script>
+/* Pop-out timers (Dec 29, 2026): float one clock, a group, or all of them in a small always-on-top window.
+   Chrome and Edge use Document Picture-in-Picture; other browsers get a plain small window. The floating
+   copies are mirrors: the page keeps running the clocks and the window copies what they say twice a second. */
+(function(){
+  const deck=document.querySelector('.deck'); if(!deck) return;
+  const GROUPS=['green','amber','pale','mine'];
+  let win=null, keys=[], sig=null;
+  const groupOf=el=>{const g=el.closest('.grp'); return g?(GROUPS.find(c=>g.classList.contains(c))||''):'';};
+  const keyOf=l=>{if(l.classList.contains('my-t')) return 'my:'+l.dataset.id; const d=l.querySelector('[data-lcd]'); if(d) return 'lcd:'+d.dataset.lcd; return l.id?'id:'+l.id:'';};
+  const find=k=>{const i=k.indexOf(':'), t=k.slice(0,i), v=k.slice(i+1);
+    if(t==='my') return [...deck.querySelectorAll('.my-t')].find(e=>e.dataset.id===v)||null;
+    if(t==='lcd'){const d=[...deck.querySelectorAll('[data-lcd]')].find(e=>e.dataset.lcd===v); return d?d.closest('.lcd'):null;}
+    if(t==='id') return document.getElementById(v);
+    return null;};
+  const live=l=>l&&!l.hidden&&getComputedStyle(l).display!=='none';
+  function expand(){
+    const out=[];
+    keys.forEach(k=>{
+      if(k.indexOf('grp:')===0){const g=deck.querySelector('.grp.'+k.slice(4)); if(g) g.querySelectorAll('.lcd').forEach(l=>{if(live(l)){const kk=keyOf(l); if(kk&&out.indexOf(kk)<0) out.push(kk);}});}
+      else if(out.indexOf(k)<0&&live(find(k))) out.push(k);
+    });
+    return out;
+  }
+  function closeWin(){try{if(win&&!win.closed) win.close();}catch(e){} win=null; keys=[]; sig=null;}
+  async function ensure(){
+    if(win&&!win.closed) return win;
+    win=null;
+    try{if('documentPictureInPicture' in window) win=await window.documentPictureInPicture.requestWindow({width:320,height:230});}catch(e){win=null;}
+    if(!win){try{win=window.open('','nest-timers','popup,width=320,height=230');}catch(e){win=null;}}
+    if(!win) return null;
+    const d=win.document; d.title='Nest timers';
+    document.querySelectorAll('style,link[rel="stylesheet"]').forEach(n=>d.head.appendChild(n.cloneNode(true)));
+    d.body.className='popbody'; d.body.dataset.skin=document.body.dataset.skin||'outpost';
+    const c=d.createElement('div'); c.className='pop'; c.id='pop'; d.body.replaceChildren(c);
+    d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rm]'); if(!b) return;
+      keys=expand().filter(k=>k!==b.dataset.rm); sig=null; sync(); if(!keys.length) closeWin();});
+    win.addEventListener('pagehide',()=>{win=null; keys=[]; sig=null;});
+    sig=null; return win;
+  }
+  function sync(){
+    if(!win||win.closed){win=null; return;}
+    const d=win.document, box=d.getElementById('pop'); if(!box) return;
+    const list=expand(), s=list.join('|');
+    if(s!==sig){
+      sig=s; box.replaceChildren();
+      list.forEach(k=>{
+        const src=find(k); if(!src) return;
+        const w=d.createElement('div'); w.className='grp '+groupOf(src)+' pop-i'; w.dataset.k=k;
+        const c=d.importNode(src,true); c.removeAttribute('id'); c.querySelectorAll('button').forEach(b=>b.remove()); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+        const x=d.createElement('button'); x.type='button'; x.className='pop-rm'; x.dataset.rm=k; x.textContent='\u00d7'; x.title='Take it out of this window'; x.setAttribute('aria-label','Remove');
+        w.append(x,c); box.append(w);
+      });
+      if(!list.length){const e=d.createElement('div'); e.className='pop-empty'; e.textContent='Nothing to show right now. Open the Home tab on the dashboard.'; box.append(e);}
+      return;
+    }
+    box.querySelectorAll('.pop-i').forEach(w=>{
+      const src=find(w.dataset.k), c=w.querySelector('.lcd'); if(!src||!c) return;
+      c.className=src.className;
+      const a=src.querySelectorAll('.d,.t,.w'), b=c.querySelectorAll('.d,.t,.w');
+      if(a.length!==b.length){sig=null; return;}
+      a.forEach((e,i)=>{if(b[i].textContent!==e.textContent) b[i].textContent=e.textContent;});
+    });
+  }
+  async function pop(add){
+    const w=await ensure(); if(!w) return;
+    add.forEach(k=>{if(keys.indexOf(k)<0) keys.push(k);});
+    sig=null; sync();
+  }
+  /* A "Pop out" button on each group, a hint with "Pop out all", and double-click on any single clock. */
+  deck.querySelectorAll('.grp').forEach(g=>{const c=GROUPS.find(x=>g.classList.contains(x)), h=g.querySelector('h2'); if(!c||!h) return;
+    const b=document.createElement('button'); b.type='button'; b.className='pop-btn'; b.dataset.pop=c; b.textContent='Pop out'; b.title='Float these in a small window on top of your game or map'; h.appendChild(b);});
+  const hint=document.createElement('p'); hint.className='pop-hint'; hint.append('Double-click any clock to float it on top of your game or map. ');
+  const all=document.createElement('button'); all.type='button'; all.className='pop-btn'; all.dataset.pop='all'; all.textContent='Pop out all'; all.style.marginLeft='0'; hint.appendChild(all); deck.appendChild(hint);
+  deck.addEventListener('click',e=>{const b=e.target.closest('.pop-btn'); if(!b) return; pop(b.dataset.pop==='all'?GROUPS.map(g=>'grp:'+g):['grp:'+b.dataset.pop]);});
+  deck.addEventListener('dblclick',e=>{if(e.target.closest('button,input,form')) return; const l=e.target.closest('.lcd'); if(!l) return; const k=keyOf(l); if(k){e.preventDefault(); pop([k]);}});
+  setInterval(sync,500);
 })();
 </script>
 <script>
