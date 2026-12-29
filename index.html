@@ -57,7 +57,7 @@ body[data-skin="terminal"] .tile{background:var(--panel)}
 body[data-skin="terminal"] .tabs button[aria-selected="true"]{background:var(--teal);color:#021006;box-shadow:none}
 body[data-skin="outpost"]{--bg:#12110c;--panel:#1c1a13;--line:#3d3b24;--ink:#eee5cf;--muted:#aaa080;--teal:#5fe37a;--amber:#ffb41f;--done:#6a6a50;--pvp:#d9623f;--display:"VT323",ui-monospace,monospace;background-image:linear-gradient(rgba(95,227,122,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(95,227,122,.035) 1px,transparent 1px);background-size:28px 28px}
 body[data-skin="outpost"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
-body[data-skin="outpost"] *{border-radius:0!important}
+
 body[data-skin="outpost"] .top{border-top:6px solid;border-image:repeating-linear-gradient(-45deg,#ffb41f 0 12px,#12110c 12px 24px) 6;padding-top:16px}
 body[data-skin="outpost"] h1{font-size:3.2rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);text-shadow:0 0 12px rgba(95,227,122,.5)}
 body[data-skin="outpost"] h2,body[data-skin="outpost"] h3{font-weight:400}
@@ -111,6 +111,69 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
 .skins button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style>
+/* PREVIEW LAYER: softer shapes, more air, a "right now" strip up top. */
+main{max-width:980px;gap:44px}
+.pv-note{font-size:.82rem;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:6px 14px;align-self:flex-start}
+.onair{background:radial-gradient(circle at 12% 0%,rgba(255,180,31,.16),transparent 55%),linear-gradient(140deg,#272316,#17150f);border-radius:26px;padding:24px 26px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.oa-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.oa-dot{width:10px;height:10px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 0 rgba(255,90,60,.6);animation:oa 2.2s infinite}
+@keyframes oa{70%{box-shadow:0 0 0 10px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
+.oa-tag{font:600 .78rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.oa-time{color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums}
+.lane{margin-left:auto;display:flex;background:#0f0e0a;border-radius:99px;padding:4px}
+.lane button{font:600 .86rem var(--body);color:var(--muted);background:transparent;border:0;border-radius:99px!important;padding:7px 16px;cursor:pointer}
+.lane button[aria-pressed="true"]{background:var(--amber);color:#1a1408}
+.lane button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.oa-brief{margin:0;font-size:1.22rem;line-height:1.55;max-width:62ch;color:var(--ink);text-wrap:pretty}
+.oa-brief b{color:var(--amber);font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700}
+.oa-three{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.oa-three li{background:rgba(255,255,255,.04);border-radius:18px;padding:14px 16px;font-size:.95rem;display:flex;gap:12px;align-items:flex-start}
+.oa-three li i{font:400 1.5rem "Saira Stencil One",var(--display);color:var(--amber);font-style:normal;line-height:1}
+.oa-three small{display:block;color:var(--muted);margin-top:3px}
+/* header: the hive name leads */
+body .top{border-top:0!important;padding-top:0!important}
+body .top::before{content:"";flex-basis:100%;height:6px;border-radius:99px;background:repeating-linear-gradient(-45deg,#ffb41f 0 12px,transparent 12px 24px);opacity:.8}
+body .top h1{font-size:clamp(2.2rem,6vw,3.4rem)!important;line-height:1.05}
+/* lose the boxes-in-boxes */
+body .grp{border:0!important;background:none!important;padding:0!important;flex:1 1 280px}
+body .grp.wide{flex-basis:100%}
+body .grp h2{margin-bottom:10px}
+body .grp .lcd{flex:1 1 140px}
+body .lcd{border-radius:18px;border-color:transparent}
+body .today{border:0;background:none;overflow:visible}
+body .today .bar{border-bottom:0;padding:0 0 12px}
+body .blk{border-radius:18px;padding:16px 18px}
+body .tile{border:0!important;border-radius:22px!important;background:linear-gradient(160deg,#2a2819,#1c1a13)!important;padding:20px!important;transition:transform .15s ease}
+body a.tile:hover{transform:translateY(-3px)}
+body .post{border-top:0;border-right:0;border-bottom:0;border-radius:6px 18px 18px 6px}
+body .box,body .sc,body .ph{border-radius:18px}
+body .tabs{border-bottom:0;padding-bottom:0}
+body .tabs button{border-radius:99px!important;border-color:transparent}
+body .group h2{font-size:1.35rem!important}
+.crew figure,.frame{border-radius:22px!important}
+/* phase strip, left to right like the in-game one */
+.phasebar{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.phasebar li{flex:1 1 0;min-width:170px;align-items:flex-start;text-align:left;padding:12px 16px;border-radius:16px;color:var(--muted);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px;position:relative}
+.phasebar li .nm{display:flex;gap:8px;align-items:center;font-size:.98rem;white-space:nowrap}
+.phasebar li .nm b{font-family:var(--display);font-weight:700}
+.phasebar li .st{font-size:.8rem;font-variant-numeric:tabular-nums}
+.phasebar li.done{color:var(--ink);opacity:.7}
+.phasebar li.now{color:var(--ink);background:linear-gradient(180deg,rgba(255,180,31,.2),rgba(255,180,31,.05));box-shadow:inset 0 -3px 0 var(--amber)}
+.phasebar li.now .st{color:var(--amber);font-size:.9rem}
+.phasebar li.now .st b{font-family:var(--display)}
+.phasebar li svg{flex:none}
+.phaseinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.phaseinfo .blk{background:var(--panel)}
+.phaseinfo h3{font-size:.98rem;margin:0 0 6px}
+.phaseinfo p{margin:0;font-size:.92rem}
+.phaseinfo .tm{font-family:var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+/* lanes */
+body[data-lane="new"] .deck .grp.green,body[data-lane="new"] .deck .grp.pale{display:none}
+body[data-lane="sweat"] .oa-three{display:none}
+@media (prefers-reduced-motion:reduce){.oa-dot{animation:none}}
+</style>
 </head>
 <body data-skin="outpost">
 <main>
@@ -137,9 +200,9 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
 </style>
 <header class="top">
   <div>
-    <h1>The Nest</h1>
-    <!-- HIVE NAME: replace the text inside the next line when the hive has a name. -->
-    <div class="hivetag" id="hiveName">Hive designation: pending</div>
+    <!-- HIVE NAME: the big line. Change the text here when the name is final. -->
+    <h1 id="hiveName">The Nest Outpost</h1>
+    <div class="hivetag">Hive name: working title</div>
     <p>A crew outpost for Once Human: live server clocks, tools, guides, and whatever the crew gets up to.</p>
   </div>
   <div class="now" aria-label="Your local time">
@@ -154,22 +217,48 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
     <div><div class="t" id="nowT">--:--:--</div><div class="z" id="nowZ">your time</div></div>
   </div>
 </header>
+<section class="onair" aria-label="Right now">
+  <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
+    <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
+  <p class="oa-brief" id="brief"></p>
+  <ul class="oa-three" id="three"></ul>
+</section>
 <section class="deck" aria-label="Server countdowns">
-  <div class="grp amber"><h2>Happening on our server</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
-    <div class="lcd"><div class="d" data-lcd="phase2">--:--:--</div><div class="t">Phase II ends</div><div class="w" data-when="phase2"></div></div>
+  <div class="grp green wide"><h2>Resets</h2><div class="row">
+    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
+    <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
+    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
+    <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
+    <div class="lcd"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
+    <div class="lcd"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+  </div></div>
+  <div class="grp amber"><h2>Our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
     <div class="lcd" id="pnLcd" hidden><div class="d" id="pnD">--:--:--</div><div class="t">Play night</div><div class="w" id="pnW"></div></div>
-  </div></div>
-  <div class="grp green"><h2>Resets</h2><div class="row">
-    <div class="lcd"><div class="d" data-lcd="daily">--:--:--</div><div class="t">Daily reset</div><div class="w" data-when="daily"></div></div>
-    <div class="lcd"><div class="d" data-lcd="weekly">--:--:--</div><div class="t">Commission board</div><div class="w">Likely</div></div>
-    <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
   </div></div>
   <div class="grp pale"><h2>Elsewhere</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
     <div class="lcd"><div class="d" data-now>--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
   </div></div>
+</section>
+<section class="group" id="todo" aria-label="Reset checklist">
+  <h2>Do this before the reset</h2>
+  <p class="note">Tick them off as you go. Each one clears itself when its reset hits. Make the list yours: add your own, or hide the ones you skip. Your list and ticks stay on this device only.</p>
+  <div class="ck" id="ck">
+    <div class="ck-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle id="ckArc" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="ckNum">0</b></div>
+    <div class="ck-side"><p id="ckSay" aria-live="polite"></p><p class="ck-streak" id="ckStreak"></p></div>
+    <div class="two ck-lists">
+      <div class="box yes"><h3>Today <span class="smp">clears at the daily reset</span></h3><div id="ckDay"></div></div>
+      <div class="box yes"><h3>This week</h3><div id="ckWeek"></div></div>
+    </div>
+    <form class="ck-add" id="ckAdd" autocomplete="off">
+      <label for="ckText">Add your own</label>
+      <input id="ckText" type="text" maxlength="80" placeholder="Feed the Deviants, check the harvester...">
+      <select id="ckPer" aria-label="When it clears"><option value="day">Every day</option><option value="week">Every week</option></select>
+      <button type="submit">Add</button>
+      <button type="button" class="ck-back" id="ckBack" hidden></button>
+    </form>
+  </div>
 </section>
 <section class="lcds big" hidden>
   <div class="lcd"><div class="d" data-lcd="weather">--:--:--</div><div class="t">Extreme weather</div><div class="w" data-when="weather"></div></div>
@@ -236,20 +325,10 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream servers</div><div class="w" data-when="dream"></div></div>
   </section>
   <section class="today">
-    <div class="bar"><h2>Today in Once Human</h2><span class="pill">Way of Winter</span><span class="tz" data-tz>Time zone: yours</span></div>
-    <div class="cols">
-      <div class="blk"><h3>Current phase</h3><p class="gold">Phase II: Scattered Ash</p></div>
-      <div class="blk"><h3>Now open</h3><p class="gold">Pro-mode Dungeons and Securement Silos (Nightmare)</p></div>
-      
-      
-      
-      
-      
-      <div class="blk"><h3>Market Bounties</h3><p class="dim">Free refreshes come back at the daily reset.</p></div>
-      <div class="blk"><h3>Unknown Rift</h3><p><span class="gold">Solo PvE challenge event</span> <span class="dim">Starts with the Dec 30 update, runs through Feb 16, 2027.</span></p></div>
-      <div class="blk wide" id="pnBlk" hidden><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
-      <div class="blk wide"><h3>Phases</h3><ul><li><span>01 Arctic Domain</span><span class="dim">Done</span></li><li><span>02 Scattered Ash</span><span>Now</span></li><li><span>03 A Glimmer of Hope</span><span class="dim">Starts <i style="font-style:normal" data-when="phase2"></i></span></li><li><span>04 Break of Dawn</span><span class="dim">Locked, date not shown yet</span></li></ul></div>
-    </div>
+    <div class="bar"><h2>Our server</h2><span class="pill" id="scName">The Way of Winter</span><span class="tz" data-tz>Time zone: yours</span></div>
+    <ol class="phasebar" id="phasebar" aria-label="Phases"></ol>
+    <div class="phaseinfo" id="phaseinfo"></div>
+    <div class="blk" id="pnBlk" hidden style="margin-top:12px"><h3>Next play night</h3><p><span class="gold" id="pnName"></span> <span class="dim" id="pnInfo"></span></p><p class="dim" id="pnDesc" style="margin-top:4px;white-space:pre-wrap"></p></div>
   </section>
   <style>
   /* Bulletin board: sits right under the Today panel. */
@@ -292,13 +371,6 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
   .frame{border:2px dashed var(--line);border-radius:14px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:var(--muted);font-size:.92rem}
   .frame b{color:var(--ink);font-family:var(--display);font-size:1.05rem}
   </style>
-  <section class="group">
-    <h2>Do this before the reset</h2>
-    <div class="two" style="margin-top:12px">
-      <div class="box yes"><h3>Today</h3><ul><li>Use your Market Bounties free refreshes.</li></ul></div>
-      <div class="box yes"><h3>This week</h3><ul><li>Finish any 5 commissions to claim the board.</li><li>Sell up to your vendor cap before the Tuesday vendor reset.</li></ul></div>
-    </div>
-  </section>
   <section class="group">
     <h2>Tools</h2>
     <p class="note">The best current place for each job, with our short take.</p>
@@ -413,6 +485,45 @@ body[data-skin="outpost"] .tabs button[aria-selected="true"]{background:var(--am
 .box.no{border-left:4px solid var(--pvp)}
 .box.maybe{border-left:4px dashed var(--amber)}
 .foot{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;margin:0}
+
+/* Reset checklist: ticks live in this browser and clear at each reset. */
+.ck{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:center}
+.ck-lists{grid-column:1/-1}
+.ck-ring{position:relative;width:76px;height:76px}
+.ck-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ck-ring circle{fill:none;stroke:var(--line);stroke-width:7}
+.ck-ring #ckArc{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .5s ease}
+.ck-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ck.all .ck-ring #ckArc{stroke:var(--amber)}
+.ck-side p{margin:0}
+#ckSay{font-size:1rem}
+.ck-streak{color:var(--muted);font-size:.85rem;margin-top:2px!important}
+.ck-i{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:.95rem}
+.ck-i:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.ck-i input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.ck-i input::after{content:"";width:10px;height:6px;border:solid var(--bg);border-width:0 0 3px 3px;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .15s}
+.ck-i input:checked{background:var(--teal);border-color:var(--teal)}
+.ck-i input:checked::after{transform:rotate(-45deg) scale(1)}
+.ck-i input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.ck-i input:checked+span{color:var(--muted);text-decoration:line-through}
+.ck-i em{margin-left:5px;font-style:normal;color:var(--muted);font-size:.8rem;white-space:nowrap;text-decoration:none;display:inline-block}
+
+.ck-row{display:flex;align-items:flex-start;gap:4px}
+.ck-row .ck-i{flex:1;min-width:0}
+.ck-x{flex:none;width:30px;height:30px;margin-top:4px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer;opacity:.45}
+.ck-row:hover .ck-x,.ck-x:focus-visible{opacity:1}
+.ck-x:hover{color:var(--pvp);background:color-mix(in srgb,var(--pvp) 12%,transparent)}
+.ck-x:focus-visible{outline:2px solid var(--amber)}
+.ck-i em.ck-own{color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:0 7px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+.ck-add{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ck-add label{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ck-add input,.ck-add select,.ck-add button{font:inherit;font-size:.92rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+.ck-add input{flex:1 1 220px;min-width:0}
+.ck-add input::placeholder{color:var(--muted);opacity:.7}
+.ck-add button[type=submit]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600;cursor:pointer}
+.ck-add :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.ck-add .ck-back{background:none;border:1px dashed var(--muted);color:var(--muted);cursor:pointer}
+.ck-add [hidden]{display:none}
 </style>
 <div class="view" id="v-guides" hidden>
   <section class="group">
@@ -490,7 +601,13 @@ const OPEN={
   half:()=>nextEast(e=>e.d===1||e.d===15,8)
 };
 const OPENTXT={sat:'Every Saturday',tuesat:'Tue and Sat',half:'1st and 15th'};
+const utcNext=hs=>{const d=new Date(),base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),c=[];for(const dd of [0,1])for(const h of hs)c.push(base+dd*DAY+h*3600000);return c.filter(t=>t>Date.now()).sort((a,b)=>a-b)[0];};
+const utcWeekly=(wd,h)=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)+((wd-d.getUTCDay()+7)%7)*DAY;if(t<=Date.now())t+=7*DAY;return t;};
 const clocks=[
+  {key:'wkreset',box:'resets',name:'Weekly reset',next:()=>utcWeekly(1,13),span:7*DAY,tag:'Mondays 13:00 UTC'},
+  {key:'devbox',box:'resets',name:'Deviation box reset',next:()=>utcNext([7]),span:DAY,tag:'Daily 07:00 UTC'},
+  {key:'loot',box:'resets',name:'Loot reset',next:()=>utcNext([0,4,8,12,16,20]),span:4*3600000,tag:'Every 4 hours'},
+  {key:'med',box:'resets',name:'Med bag reset',next:()=>utcNext([7,19]),span:12*3600000,tag:'07:00 and 19:00 UTC'},
   {key:'weather',box:'live',name:'Extreme weather arrives',at:1798552800000,span:7*DAY,tag:'One-time'},
   {key:'phase2',box:'live',name:'Phase II ends',at:1798898400000,span:14*DAY,tag:'One-time'},
   {key:'daily',box:'resets',name:'Daily reset',next:()=>{const d=new Date();let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(t<=Date.now())t+=DAY;return t;},span:DAY,tag:'13:00 UTC, NA servers'},
@@ -707,6 +824,146 @@ draw(); setInterval(draw,1000);
   }
   load(); setInterval(load,120000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) load();});
+})();
+</script>
+<script>
+/* PREVIEW: the "right now" strip, and the phase strip. Each scenario lists its own phases and its own extras. */
+(function(){
+  const SCEN={
+    winter:{name:'The Way of Winter',now:1,endKey:'phase2',
+      phases:['Arctic Domain','Scattered Ash','A Glimmer of Hope','Break of Dawn'],
+      info:[
+        {h:'Now open',t:'Pro-mode Dungeons and Securement Silos (Nightmare)',gold:true},
+        {h:'Extreme weather',key:'weather',pre:'Rolls in ',post:'Thermal Towers keep you alive.'},
+        {h:'Market Bounties',t:'Free refreshes come back at the daily reset.'},
+        {h:'Unknown Rift',t:'Solo PvE challenge event. Starts with the Dec 30 update, runs through Feb 16, 2027.'}
+      ]}
+  };
+  const SC=SCEN.winter;
+  const QUIPS=['Hydrate. The Dream Zones are not going anywhere.','Somebody feed the Deviants.','If it glows, do not lick it.','Sell your junk before the vendor forgets you.','Stay warm out there, the cold is not kidding.','Go be useful. Or at least be loud.','Check your ammo before you check your ego.'];
+  const LOCK='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>';
+  function part(h){return h<5?'Late one':h<12?'Morning':h<17?'Afternoon':'Evening';}
+  function b(t){const e=document.createElement('b'); e.textContent=t; return e;}
+  function say(el,bits){el.replaceChildren(); bits.forEach(x=>el.append(typeof x==='string'?document.createTextNode(x):x));}
+  const left=k=>byKey[k].target-Date.now();
+  function phases(){
+    const ol=$('phasebar'); ol.replaceChildren();
+    SC.phases.forEach((n,i)=>{
+      const li=document.createElement('li'), nm=mk('span','nm'), st=mk('span','st');
+      const num=b(String(i+1).padStart(2,'0'));
+      if(i>SC.now){li.className='lock'; nm.insertAdjacentHTML('beforeend',LOCK);}
+      nm.append(num,document.createTextNode(n));
+      if(i<SC.now){li.className='done'; st.textContent='Done';}
+      else if(i===SC.now){li.className='now'; li.setAttribute('aria-current','step');
+        const l=left(SC.endKey);
+        if(l>0) say(st,['Ends in ',b(short(l)),' \u00b7 '+fmtWhen.format(byKey[SC.endKey].target)]); else st.textContent='Wrapping up';}
+      else st.textContent=i===SC.now+1&&left(SC.endKey)>0?'Opens '+fmtWhen.format(byKey[SC.endKey].target):'Locked';
+      li.append(nm,st); ol.appendChild(li);
+    });
+    const box=$('phaseinfo'); box.replaceChildren();
+    SC.info.forEach(it=>{
+      if(it.key&&left(it.key)<=0) return;
+      const d=mk('div','blk'), p=document.createElement('p');
+      d.appendChild(mk('h3','',it.h));
+      if(it.key){p.append(document.createTextNode(it.pre),mk('span','tm',short(left(it.key))),document.createTextNode(' \u00b7 '+fmtWhen.format(byKey[it.key].target)+'. '),mk('span','dim',it.post||''));}
+      else{p.textContent=it.t; p.className=it.gold?'gold':'dim';}
+      d.appendChild(p); box.appendChild(d);
+    });
+  }
+  function tick(){
+    const d=new Date();
+    $('oaTime').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' your time';
+    const bits=[part(d.getHours())+', Metas. Daily reset lands in ',b(short(left('daily'))),'.'];
+    SC.info.forEach(it=>{ if(it.key&&left(it.key)>0) bits.push(' '+it.h+' '+it.pre.toLowerCase(),b(short(left(it.key))),' from now.'); });
+    if(left(SC.endKey)>0) bits.push(' Phase '+(SC.now+1)+' wraps in ',b(short(left(SC.endKey))),'.');
+    if(left('maint')>0&&left('maint')<3*DAY) bits.push(' Servers go down for maintenance in ',b(short(left('maint'))),'.');
+    if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
+    bits.push(' '+QUIPS[d.getDay()]);
+    say($('brief'),bits);
+    const tok={daily:'daily',weekly:'wkreset',vendor:'vendor'};
+    const fill=s=>String(s||'').replace(/\{(daily|weekly|vendor)\}/g,(m,k)=>byKey[tok[k]]?fmtWhen.format(byKey[tok[k]].target):'');
+    const three=((window.NEST_LISTS||{}).newHere||[]).map((x,i)=>[String(i+1),x.text,fill(x.note)]);
+    const ul=$('three'); ul.replaceChildren();
+    three.forEach(([n,t,sub])=>{const li=document.createElement('li'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); i.textContent=n; w.textContent=t; sm.textContent=sub; w.appendChild(sm); li.append(i,w); ul.appendChild(li);});
+    phases();
+  }
+  function lane(v){document.body.dataset.lane=v; document.querySelectorAll('.lane button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lane===v))); try{localStorage.setItem('nest-lane',v);}catch(e){}}
+  document.querySelectorAll('.lane button').forEach(x=>x.addEventListener('click',()=>lane(x.dataset.lane)));
+  let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
+  $('scName').textContent=SC.name;
+  lane(l0==='sweat'?'sweat':'new'); tick(); setInterval(tick,15000); window.nestRadioTick=tick;
+})();
+</script>
+<script>
+(function(){
+  /* Reset checklist. A tick is stored with the start of its reset period, so it reads as unticked once that period rolls over. */
+  const root=document.getElementById('ck'); if(!root) return;
+  const DAY=864e5, KEY='nest-ticks', SKEY='nest-streak';
+  const dayStart=(t)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(s>t)s-=DAY;return s;};
+  const weekStart=(t,wd,h)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-((d.getUTCDay()-wd+7)%7)*DAY;if(s>t)s-=7*DAY;return s;};
+  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,2,6)};
+  const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
+  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
+    newHere:[{text:'Use your free Market Bounties refreshes',note:'They come back at the daily reset, {daily}.'},{text:'Finish any 5 commissions this week',note:'That claims the whole board.'},{text:'Sell up to your vendor cap',note:'Before the vendor reset, {vendor}.'}]};
+  const CLEARS={week:'Clears Monday.',vendor:'Clears Tuesday.'};
+  /* Each player's own edits: items they added and hive items they hid. Kept in this browser only. */
+  const MKEY='nest-mine';
+  const mine=()=>{const m=read(MKEY); return {items:Array.isArray(m.items)?m.items:[], hidden:Array.isArray(m.hidden)?m.hidden:[]};};
+  let boxes=[], sig='', cur=null;
+  function build(L){
+    cur=L; const m=mine();
+    const hive=(L.checklist||[]).filter(x=>x&&x.id&&x.text&&start[x.resets]);
+    const own=m.items.filter(x=>x&&x.id&&x.text&&start[x.resets]).map(x=>({id:x.id,text:x.text,resets:x.resets,own:true}));
+    const hid=hive.filter(x=>m.hidden.includes(x.id)).length;
+    const items=hive.filter(x=>!m.hidden.includes(x.id)).concat(own);
+    const s=JSON.stringify([items,hid]); if(s===sig) return; sig=s;
+    const day=document.getElementById('ckDay'), wk=document.getElementById('ckWeek'); day.replaceChildren(); wk.replaceChildren();
+    items.forEach(x=>{const row=document.createElement('div'), l=document.createElement('label'), i=document.createElement('input'), t=document.createElement('span'), x2=document.createElement('button');
+      row.className='ck-row'; l.className='ck-i'; i.type='checkbox'; i.dataset.ck=x.id; i.dataset.per=x.resets; t.textContent=x.text;
+      if(CLEARS[x.resets]){const e=document.createElement('em'); e.textContent=' '+CLEARS[x.resets]; t.appendChild(e);}
+      if(x.own){const e=document.createElement('em'); e.className='ck-own'; e.textContent='yours'; t.appendChild(e);}
+      x2.type='button'; x2.className='ck-x'; x2.textContent='\u00d7'; x2.dataset.rm=x.id; x2.dataset.own=x.own?'1':''; x2.setAttribute('aria-label',(x.own?'Delete: ':'Hide: ')+x.text); x2.title=x.own?'Delete':'Hide from my list';
+      l.append(i,t); row.append(l,x2); (x.resets==='day'?day:wk).appendChild(row);});
+    day.parentNode.hidden=!day.children.length; wk.parentNode.hidden=!wk.children.length;
+    const back=document.getElementById('ckBack'); back.hidden=!hid; back.textContent='Bring back the '+hid+' hive '+(hid===1?'item':'items')+' you hid';
+    boxes=[...root.querySelectorAll('input[data-ck]')]; last=-1;
+  }
+  root.addEventListener('click',e=>{const t=e.target;
+    if(t.dataset&&t.dataset.rm){const m=mine(); if(t.dataset.own){m.items=m.items.filter(x=>x.id!==t.dataset.rm); const k=read(KEY); delete k[t.dataset.rm]; write(KEY,k);} else if(!m.hidden.includes(t.dataset.rm)) m.hidden.push(t.dataset.rm); write(MKEY,m); build(cur); draw();}
+    if(t.id==='ckBack'){const m=mine(); m.hidden=[]; write(MKEY,m); build(cur); draw();}
+  });
+  document.getElementById('ckAdd').addEventListener('submit',e=>{e.preventDefault(); const inp=document.getElementById('ckText'), txt=inp.value.replace(/\s+/g,' ').trim().slice(0,80); if(!txt) return;
+    const m=mine(); if(m.items.length>=20){document.getElementById('ckSay').textContent='Twenty of your own is the cap. Delete one first.'; return;}
+    m.items.push({id:'my-'+Date.now().toString(36),text:txt,resets:document.getElementById('ckPer').value==='week'?'week':'day'}); write(MKEY,m); inp.value=''; build(cur); draw();});
+  async function pull(){
+    let L=window.NEST_LISTS||FALLBACK;
+    try{const r=await fetch('lists.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.checklist)) L=j;}}catch(e){}
+    window.NEST_LISTS=L; build(L); draw(); if(window.nestRadioTick) window.nestRadioTick();
+  }
+  const lines=[
+    ['Nothing ticked yet. The reset is not going to wait for you.','A blank list. Bold strategy.','The list is short. Suspiciously doable.'],
+    ['Off the mark. Do not get cocky.','A start. Wren has noted it.'],
+    ['Over halfway. Smug is within reach.','So close you can smell the reset.'],
+    ['All done. Go touch grass, or shoot something, your call.','Clean sweep. The outpost is proud, and slightly surprised.']
+  ];
+  var last=-1;
+  function draw(){
+    if(!boxes.length){document.getElementById('ckNum').textContent='0'; return;}
+    const now=Date.now(), ticks=read(KEY); let n=0;
+    boxes.forEach(b=>{const on=ticks[b.dataset.ck]===start[b.dataset.per](now); b.checked=on; if(on)n++;});
+    document.getElementById('ckArc').style.strokeDasharray=(n/boxes.length*100)+' 100';
+    document.getElementById('ckNum').textContent=n+'/'+boxes.length;
+    root.classList.toggle('all',n===boxes.length);
+    if(n!==last){const set=lines[n===0?0:n===boxes.length?3:n/boxes.length<=.5?1:2]; document.getElementById('ckSay').textContent=set[Math.floor(now/DAY)%set.length]; last=n;}
+    /* Streak: days in a row with every daily item ticked. */
+    const st=read(SKEY), today=dayStart(now), daily=boxes.filter(b=>b.dataset.per==='day');
+    if(daily.length && daily.every(b=>b.checked) && st.last!==today){st.count=(st.last===today-DAY?(st.count||0):0)+1; st.last=today; write(SKEY,st);}
+    const live=st.last===today||st.last===today-DAY?st.count||0:0;
+    document.getElementById('ckStreak').textContent=live>1?live+' days in a row on the dailies.':live===1?'Day one of a streak.':'';
+  }
+  root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
+  window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
 })();
 </script>
 </body>
