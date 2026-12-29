@@ -549,7 +549,34 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
 .ck-add .ck-back{background:none;border:1px dashed var(--muted);color:var(--muted);cursor:pointer}
 .ck-add [hidden]{display:none}
 </style>
+<style>
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.gtabs button{font:600 .88rem var(--body);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.gtabs button:hover{color:var(--ink)}
+.gtabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.gtabs button[aria-pressed="true"]{color:var(--ink);border-color:var(--amber);box-shadow:inset 0 -3px 0 var(--amber)}
+.gt[hidden]{display:none}
+.gt .lead{font-size:1.02rem;max-width:68ch;margin:0 0 14px}
+.gt ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:7px;font-size:.92rem}
+.lk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.lk a,.lk span.in{display:block;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none}
+.lk a:hover{border-color:var(--amber)}
+.lk a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.lk b{display:block;font-size:.95rem}
+.lk small{color:var(--muted);font-size:.8rem}
+.tag{display:inline-block;font:600 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.tag.dev{color:var(--teal)} .tag.fan{color:var(--amber)}
+</style>
 <div class="view" id="v-guides" hidden>
+  <div class="gtabs" role="group" aria-label="Guide topics">
+    <button type="button" data-gt="basics" aria-pressed="true">The basics</button>
+    <button type="button" data-gt="professions" aria-pressed="false">Professions</button>
+    <button type="button" data-gt="builds" aria-pressed="false">Which build</button>
+    <button type="button" data-gt="leveling" aria-pressed="false">Leveling fast</button>
+    <button type="button" data-gt="mods" aria-pressed="false">Mods and pity</button>
+    <button type="button" data-gt="fusion" aria-pressed="false">Deviant fusion</button>
+  </div>
+<div class="gt" data-gt="basics">
   <section class="group">
     <h2>How the game is organized</h2>
     <p class="note">Three things to know before you pick a server.</p>
@@ -591,6 +618,147 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
       <div class="box maybe"><h3>Manibus 2.0: reported by creators, not confirmed here</h3><ul><li>Three familiar regions joined into one map.</li><li>A first Pioneer Test in February 2027.</li><li>Helicopters as a new way to travel.</li></ul></div>
     </div>
   </section>
+</div>
+<div class="gt" data-gt="professions" hidden>
+  <section class="group">
+    <h2>Which profession?</h2>
+    <p class="lead">You pick one when you enter a new scenario. It changes how you cook, farm or travel with animals. It does not lock your weapons or your build, so there is no wrong answer for combat.</p>
+    <div class="two">
+      <div class="box yes"><h3>Chef</h3><p>Keeps two food buffs and two drink buffs running at once, and other players can order dishes from your stove. The easy first pick.</p></div>
+      <div class="box yes"><h3>Beastmaster</h3><p>Up to three animals out with you, and some of them you can ride. The most to learn, and the most company when you play alone.</p></div>
+      <div class="box yes"><h3>Gardener</h3><p>Plant crops out in the wild, up to 50 at a time, and grow combat crops for fights. For the people who love their base.</p></div>
+      <div class="box"><h3>Freelancer</h3><p>No perk at all. It is the "decide later" choice.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Can I change my mind?</h2>
+    <div class="two">
+      <div class="box no"><h3>Not in the middle of a scenario</h3><p>You choose again when you move to a new scenario. Until then you keep what you picked.</p></div>
+      <div class="box maybe"><h3>A Class Change Card is on the way</h3><p>The developers announced one in November 2026 and expect it in early 2027. No price or date yet.</p></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer">Timesaver classes guide</a> and the developers' <a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer">September 2026 class overhaul post</a>.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-classes-best-class-explained" target="_blank" rel="noopener noreferrer"><b>Timesaver: every class explained</b><small>Fan guide, kept current with the patch notes</small></a></li>
+      <li><a href="https://www.oncehuman.game/news/devBlog/20260916/40781_1314019.html" target="_blank" rel="noopener noreferrer"><b>Beastmaster overhaul</b><small>The developers' post, September 2026</small></a></li>
+      <li><span class="in"><b>Who makes what</b><small>Crew professions live in #who-makes-what on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="builds" hidden>
+  <section class="group">
+    <h2>Which build?</h2>
+    <p class="lead">Pick one kind of damage and finish it. A build you actually complete beats a better one you only half own.</p>
+    <div class="two">
+      <div class="box yes"><span class="n">START HERE</span><h3>Shrapnel</h3><p>Crit and weak spot damage, usually on the SOCR - The Last Valor. It pays you for aiming at heads, which you are doing anyway.</p></div>
+      <div class="box yes"><span class="n">MOST FORGIVING</span><h3>Power Surge</h3><p>Shock damage, usually on the MPS7 - Outer Space. Keep shooting and it works. Kind to shaky aim.</p></div>
+      <div class="box"><span class="n">SECOND BUILD</span><h3>Frost Vortex</h3><p>Crowd control, usually on the KAM - Abyss Glance. Great in groups and waves, with more to keep track of.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Four ways people waste a week</h2>
+    <div class="two">
+      <div class="box no"><ul><li>Swapping your main gun every few days. Your mods stay tuned to the old one.</li><li>Spreading Memetic points over several damage types.</li></ul></div>
+      <div class="box no"><ul><li>Following a 2024 calibration video. Calibration now goes in while you craft the weapon.</li><li>Skipping mods because the gun is low rarity. Mods are most of your damage.</li></ul></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer">Timesaver beginner build guide</a>. Rankings like these are player opinion, not a rule of the game.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-best-beginner-build-ps5-xbox" target="_blank" rel="noopener noreferrer"><b>Timesaver: best beginner build</b><small>Fan guide, 2026</small></a></li>
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris damage calculator</b><small>Fan site. The calculator is for its supporters</small></a></li>
+      <li><span class="in"><b>Crew loadouts</b><small>What we run and what we would change, in #builds on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="leveling" hidden>
+  <section class="group">
+    <h2>Leveling fast</h2>
+    <p class="lead">The cap is 50, and your level starts over in each new seasonal scenario. In this order:</p>
+    <div class="two">
+      <div class="box yes"><ol>
+        <li><b>Drink EXP Medicine on day one.</b> It doubles your EXP for three real days. Buy it in the Eternaland shop with Astral Sand, four bottles per account. Do not drink one right before a break.</li>
+        <li><b>Main story first.</b> It is loaded with EXP early. Leave the dream base for later.</li>
+        <li><b>Clear the commission boards.</b> Start with the quick ones: cook, boil water, gather, craft.</li>
+        <li><b>Side stories and exploring.</b></li>
+        <li><b>Group content.</b> Strongholds, Monoliths, silos and public crisis events.</li>
+      </ol></div>
+      <div class="box"><h3>Joined late?</h3><p>Commissions do not expire during the season and a new board unlocks every week, so a server that has been open a while has a stack of boards waiting for you. That is most of how late joiners catch up.</p></div>
+      <div class="box"><h3>Power leveling with the crew</h3><p>Group content gives the biggest chunks and is far easier with company. Ask in #play-night on Discord and somebody will drag you through it.</p></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer">Timesaver leveling guide</a>. It has nothing specific to Endless Dream, so treat this as the general route.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-how-to-level-up-fast" target="_blank" rel="noopener noreferrer"><b>Timesaver: how to level up fast</b><small>Fan guide, checked against the November 2026 patch notes</small></a></li>
+      <li><span class="in"><b>Play night</b><small>Group runs get planned in #play-night on Discord</small></span></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="mods" hidden>
+  <section class="group">
+    <h2>Mods, the short version <span class="tag dev">From the devs</span></h2>
+    <p class="lead">Mods were rebuilt in January 2026, so most older videos are wrong now. Every mod has a level from 1 to 17, and its bonus stats are fixed. No more rerolling: a higher level is simply a better copy.</p>
+    <div class="two">
+      <div class="box"><h3>Where each level drops</h3><ul><li>Normal: levels 1 to 12</li><li>Hard: 7 to 15</li><li>Master: 8 to 17</li><li>Nightmare: 9 to 17</li><li>First Nightmare clear: 12 to 17</li></ul></div>
+      <div class="box"><h3>Duplicates turn into Mod Dust</h3><p>The game keeps your best copy of each mod and breaks lower duplicates into Mod Dust by itself. Dust is shared by every character on your account.</p></div>
+      <div class="box"><h3>Spend Dust at the Mod Shop</h3><p>It sells mod crates and restocks every week. Since the December 16 update it also sells General Mod Crates you choose yourself, to fill a hole in a build.</p></div>
+      <div class="box"><h3>Shiny mods</h3><p>Once you own a level 17 mod, there is a small chance of a Shiny copy from the hardest content. Same bonus stats, slightly stronger main stat.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>What "pity" means <span class="tag fan">Player-tested</span></h2>
+    <p class="note">The counter is in the game. The numbers behind it are worked out by players, so treat them as a good estimate.</p>
+    <div class="two">
+      <div class="box yes"><h3>Where to see it</h3><p>Open Inventory, then Mods, and look at the bottom right. You will find your current chance at a Legendary Mod Selection Crate and how many of your five guarantees you have used.</p></div>
+      <div class="box yes"><h3>How it builds</h3><p>Each reward that can drop the crate nudges your chance up until one drops. That uses a guarantee, and the five are shared across your account.</p></div>
+      <div class="box maybe"><h3>The numbers players quote</h3><ul><li>The chance reads "less than 1%" for a long time. That is normal.</li><li>A crate by about 140 eligible rewards at the latest.</li><li>One guarantee comes back each Monday.</li></ul></div>
+      <div class="box"><h3>After all five are used</h3><p>The game says the chance becomes extremely low. Farm something else until Monday.</p></div>
+    </div>
+    <p class="src">Mods: the developers' <a href="https://www.oncehuman.game/news/devBlog/20251212/40781_1276354.html" target="_blank" rel="noopener noreferrer">overhaul post</a>, <a href="https://www.oncehuman.game/news/devBlog/20260123/40781_1283429.html" target="_blank" rel="noopener noreferrer">mod FAQ</a> and <a href="https://www.oncehuman.game/news/update/20261216/40780_1323066.html" target="_blank" rel="noopener noreferrer">3.2.3 notes</a>. Pity: the <a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer">Paradox Gaming pity guide</a> (Nov 28, 2026), which credits Once Human World for the model. Checked Dec 28, 2026.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris: Mods and Pity</b><small>Fan site. Every mod, where it drops and the pity it gives</small></a></li>
+      <li><a href="https://paradoxgaming.net/gamearticle.php?id=pity" target="_blank" rel="noopener noreferrer"><b>Pity crates guide</b><small>Paradox Gaming, with what to farm for each kind of mod</small></a></li>
+      <li><a href="https://www.oncehuman.game/news/devBlog/20260123/40781_1283429.html" target="_blank" rel="noopener noreferrer"><b>Mod FAQ from the devs</b><small>Drop levels by difficulty, Shiny mods, Mod Dust</small></a></li>
+    </ul>
+  </section>
+</div>
+<div class="gt" data-gt="fusion" hidden>
+  <section class="group">
+    <h2>Deviant fusion</h2>
+    <p class="lead">Two parents and a few extras go into a Fusion Pod at your base, and five minutes later you get a new Deviant with a random mix of their type and traits.</p>
+    <div class="two">
+      <div class="box yes"><h3>Parents survive, once</h3><p>Fusing does not destroy the parents, but each one can only ever be a parent one time. The baby can be a parent later.</p></div>
+      <div class="box no"><h3>Materials are gone for good</h3><p>The extras you add can be Deviants, animals or furniture, and they are used up. Never put a favorite in a material slot.</p></div>
+      <div class="box"><h3>Trust the preview</h3><p>The pod shows each parent's chance of passing a trait down before you commit. Believe that screen over any percentage you read online.</p></div>
+      <div class="box"><h3>What 5/5 means</h3><p>Skill rating 5 and Activity rating 5, the best a Deviant can be. Skill is how well it does its job. Activity is how fast it recovers. Fusing no longer lowers Activity.</p></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Tips from players <span class="tag fan">Player-tested</span></h2>
+    <div class="two">
+      <div class="box yes"><ul><li>Use two parents that both have the trait you want.</li><li>Add a material that has that trait too.</li><li>Practice on spares first, because each parent only gets one go.</li></ul></div>
+      <div class="box yes"><ul><li>Expect two or three generations to get there.</li><li>Fusion works in every scenario except RaidZone.</li></ul></div>
+    </div>
+    <p class="src">Checked Dec 28, 2026 against the <a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer">Timesaver fusion guide</a>, which quotes the patch notes, and the developers' <a href="https://www.oncehuman.game/news/official/20251024/40779_1266818.html" target="_blank" rel="noopener noreferrer">scenario notes</a>.</p>
+  </section>
+  <section class="group">
+    <h2>Links and crew files</h2>
+    <ul class="lk">
+      <li><a href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer"><b>Timesaver: fusion guide</b><small>Fan guide, how to keep the traits you want</small></a></li>
+      <li><a href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer"><b>Doomeris fusion simulator</b><small>Fan site. The simulator is for its supporters</small></a></li>
+      <li><span class="in"><b>Ask the crew</b><small>Somebody in #ask-wren or #who-makes-what has fused the thing you want</small></span></li>
+    </ul>
+  </section>
+</div>
+
 </div>
 
 <div class="skins"><span>Skin</span><button type="button" data-skin="outpost" aria-pressed="true">Outpost</button><button type="button" data-skin="wasteland" aria-pressed="false">Wasteland</button><button type="button" data-skin="terminal" aria-pressed="false">Terminal</button><button type="button" data-skin="night" aria-pressed="false">Night shift</button></div>
@@ -762,13 +930,20 @@ function draw(){
   let at=byKey.dream.target;
   phases.forEach(p=>{p.s.textContent='Starts '+fmtDay.format(at); at+=p.full*DAY;});
 }
+function topic(t){
+  const all=[...document.querySelectorAll('.gt')]; if(!all.some(e=>e.dataset.gt===t)) t='basics';
+  all.forEach(e=>{e.hidden=e.dataset.gt!==t;});
+  document.querySelectorAll('.gtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gt===t)));
+}
 function show(v){
+  const parts=String(v||'').split('/'); v=parts[0]; if(v==='guides') topic(parts[1]||'basics');
   if(!$('v-'+v)) v='winter';
   document.querySelectorAll('.view').forEach(e=>{e.hidden=e.id!=='v-'+v;});
   document.querySelectorAll('.onair,.deck,#todo').forEach(e=>{e.hidden=v!=='winter';});
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view); try{location.hash=b.dataset.view;}catch(e){}}));
+document.querySelectorAll('.gtabs button').forEach(b=>b.addEventListener('click',()=>{topic(b.dataset.gt); try{location.hash='guides/'+b.dataset.gt;}catch(e){}}));
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1)||'winter');
 try{
