@@ -129,8 +129,13 @@ main{max-width:980px;gap:44px}
 .oa-brief{margin:0;font-size:1.22rem;line-height:1.55;max-width:62ch;color:var(--ink);text-wrap:pretty}
 .oa-brief b{color:var(--amber);font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700}
 .oa-three{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.oa-three li{background:rgba(255,255,255,.04);border-radius:18px;padding:14px 16px;font-size:.95rem;display:flex;gap:12px;align-items:flex-start}
-.oa-three li i{font:400 1.5rem "Saira Stencil One",var(--display);color:var(--amber);font-style:normal;line-height:1}
+.oa-three li{display:flex}
+.oa-three button{flex:1;text-align:left;font:inherit;font-size:.95rem;color:inherit;background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.oa-three button:hover{border-color:var(--amber);background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.oa-three button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.oa-three button i{font:600 .7rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);font-style:normal}
+.oa-three button>span{font-weight:600}
+.oa-three small{font-weight:400}
 .oa-three small{display:block;color:var(--muted);margin-top:3px}
 /* header: the hive name leads */
 body .top{border-top:0!important;padding-top:0!important}
@@ -171,7 +176,6 @@ body .group h2{font-size:1.35rem!important}
 .phaseinfo .tm{font-family:var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
 /* lanes */
 body[data-lane="new"] .deck .grp.green,body[data-lane="new"] .deck .grp.pale{display:none}
-body[data-lane="sweat"] .oa-three{display:none}
 @media (prefers-reduced-motion:reduce){.oa-dot{animation:none}}
 </style>
 </head>
@@ -768,6 +772,7 @@ draw(); setInterval(draw,1000);
   function safeImg(p){return typeof p==='string'&&/^ann\/[\w.\-]+$/.test(p)?p:'';}
   function render(ps){
     ps=ps.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(+b.at||0)-(+a.at||0));
+    window.NEST_LATEST=ps.slice().sort((a,b)=>(+b.at||0)-(+a.at||0))[0]||null; if(window.nestRadioTick) window.nestRadioTick();
     list.replaceChildren();
     ps.forEach(p=>{
       const devs=p.kind==='devs', el=mk('article','post'+(devs?' devs':''));
@@ -880,14 +885,23 @@ draw(); setInterval(draw,1000);
     if(!$('pnBlk').hidden) bits.push(' Play night: ',b($('pnName').textContent),', '+$('pnW').textContent+'.');
     bits.push(' '+QUIPS[d.getDay()]);
     say($('brief'),bits);
-    const tok={daily:'daily',weekly:'wkreset',vendor:'vendor'};
-    const fill=s=>String(s||'').replace(/\{(daily|weekly|vendor)\}/g,(m,k)=>byKey[tok[k]]?fmtWhen.format(byKey[tok[k]].target):'');
-    const three=((window.NEST_LISTS||{}).newHere||[]).map((x,i)=>[String(i+1),x.text,fill(x.note)]);
-    const ul=$('three'); ul.replaceChildren();
-    three.forEach(([n,t,sub])=>{const li=document.createElement('li'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); i.textContent=n; w.textContent=t; sm.textContent=sub; w.appendChild(sm); li.append(i,w); ul.appendChild(li);});
+    /* Signal cards: what is new, when we play next, and where to go from here. */
+    const L=window.NEST_LATEST, pn=!$('pnBlk').hidden, sweat=document.body.dataset.lane==='sweat';
+    const cards=[
+      ['Latest word', L?String(L.title||'Announcement'):'Nothing posted yet', L&&+L.at?fmtWhen.format(+L.at)+'. Tap to read it.':'News from the devs and the hive lands here.', 'news'],
+      ['Play night', pn?$('pnName').textContent:'Not on the calendar yet', pn?$('pnW').textContent:'Ask in #play-night on Discord.', 'play'],
+      sweat?['Next move','Endless Dream','The phase track, the first hour and the countdown.','dream']:['Start here','New to all this?','How the game is organized and what carries over.','guides']
+    ];
+    const sg=JSON.stringify(cards);
+    if(sg!==tick.sg){ tick.sg=sg; const ul=$('three'); ul.replaceChildren();
+      cards.forEach(([k,t,sub,go])=>{const li=document.createElement('li'), bt=document.createElement('button'), i=document.createElement('i'), w=document.createElement('span'), sm=document.createElement('small'); bt.type='button'; bt.dataset.go=go; i.textContent=k; w.textContent=t; sm.textContent=sub; w.appendChild(sm); bt.append(i,w); li.appendChild(bt); ul.appendChild(li);}); }
     phases();
   }
-  function lane(v){document.body.dataset.lane=v; document.querySelectorAll('.lane button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lane===v))); try{localStorage.setItem('nest-lane',v);}catch(e){}}
+  $('three').addEventListener('click',e=>{const bt=e.target.closest('button[data-go]'); if(!bt) return; const go=bt.dataset.go;
+    if(go==='dream'||go==='guides'){show(go); document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});}
+    else{show('winter'); const el=go==='play'&&!$('pnBlk').hidden?$('pnBlk'):$('bulletin'); el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  function lane(v){document.body.dataset.lane=v; document.querySelectorAll('.lane button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lane===v))); try{localStorage.setItem('nest-lane',v);}catch(e){} if(tick.sg!==undefined) tick();}
   document.querySelectorAll('.lane button').forEach(x=>x.addEventListener('click',()=>lane(x.dataset.lane)));
   let l0='new'; try{l0=localStorage.getItem('nest-lane')||l0;}catch(e){}
   $('scName').textContent=SC.name;
