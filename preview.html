@@ -224,6 +224,24 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
 .my-t.done{border-color:#6fd6ff!important;animation:myDone 1s steps(2) infinite}
 .my-t.done .d{color:#fff!important}
 @keyframes myDone{50%{box-shadow:inset 0 0 18px rgba(0,0,0,.85),0 0 0 2px rgba(111,214,255,.55)}}
+/* Tools rail, round 5: each button opens its own short list of links (tools.json). */
+.rail-list{display:contents}
+button.rl{font:inherit;text-align:left;background:none;cursor:pointer;width:100%}
+button.rl:hover{background:rgba(255,255,255,.06);border-color:var(--amber)}
+button.rl:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.rl[aria-expanded="true"]{background:rgba(255,180,31,.1);border-color:var(--amber)}
+button.rl .car{margin-left:auto;color:var(--muted);font-size:.8rem;transition:transform .15s}
+button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
+.rl-panel{display:flex;flex-direction:column;gap:2px;margin:0 0 6px 12px;padding-left:10px;border-left:2px solid var(--amber)}
+.rl-panel[hidden]{display:none}
+.rl-panel a,.rl-panel div{display:block;padding:6px 8px;border-radius:10px;font-size:.86rem;line-height:1.25;color:var(--ink);text-decoration:none}
+.rl-panel a:hover{background:rgba(255,255,255,.07)}
+.rl-panel a:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.rl-panel a b{font-weight:600}
+.rl-panel a b::after{content:" \203A";color:var(--amber)}
+.rl-panel div b{font-weight:600;color:var(--muted)}
+.rl-panel small{display:block;font-size:.7rem;color:var(--muted);margin-top:1px}
+@media (max-width:900px){.rail.open{flex-wrap:wrap}.rail button.rl{width:auto}.rl-panel{flex:0 0 100%;order:99;margin:6px 0 0;}}
 .ck-chars{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .ck-chars label{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ck-chars select,.ck-chars input,.ck-chars button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px;min-height:36px}
@@ -255,11 +273,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
 <div class="shell">
 <aside class="rail" aria-label="Tools">
   <h2>Tools</h2>
-  <a class="rl" href="https://doomeris.com/once-human/" target="_blank" rel="noopener noreferrer" title="A fan site with reset timers, mods and pity values, foods, Deviations, hides and a trading board. Some of its calculators are for its Patreon supporters."><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15"/><path d="M24 17v9l6 4M18 6h12M24 6v5"/></svg><span><b>Doomeris</b><small>Opens the Doomeris site</small></span></a>
-  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="The Hidden Gaming Lair interactive map. Ores, crates, riddles, Deviants, and you can save pins per character."><svg viewBox="0 0 48 48"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><span><b>Map</b><small>Opens the map site</small></span></a>
-  <div class="rl" title="Crew bases and loadouts, with what each person would do differently."><svg viewBox="0 0 48 48"><path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-7 5-6-6z"/></svg><span><b>Builds</b><small>In #builds on Discord</small></span></div>
-  <a class="rl" href="https://timesaver.gg/blog/once-human-deviation-fusion-guide" target="_blank" rel="noopener noreferrer" title="Two parents make a new Deviation with a random mix of their type and traits. Each parent can only be fused once, so pick carefully."><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/></svg><span><b>Deviants and fusion</b><small>Opens a fusion guide</small></span></a>
-  <a class="rl" href="https://oncehuman.th.gl/" target="_blank" rel="noopener noreferrer" title="Recipe spots are a pin type on the map. Crew favorites get added here as we collect them."><svg viewBox="0 0 48 48"><path d="M8 22h32v6a14 14 0 0 1-14 14h-4A14 14 0 0 1 8 28z"/><path d="M18 14c0-3 3-3 3-6M27 14c0-3 3-3 3-6"/></svg><span><b>Recipes</b><small>Opens the map site</small></span></a>
+  <div class="rail-list" id="railList"></div>
 </aside>
 <main>
 
@@ -308,7 +322,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
   <button role="tab" data-view="scenarios" aria-selected="false">All scenarios<small>Openings and one-liners</small></button>
   <button role="tab" data-view="guides" aria-selected="false">Guides<small>New here? Start with this</small></button>
 </nav>
-<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot reset first (med bags and deviation boxes removed), a taller Tools rail, and a checklist per character. <a href="./">The live dashboard</a> is unchanged.</p>
+<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot reset first (med bags and deviation boxes removed), a taller Tools rail with new buttons (Builds, Mods, Map, Deviants, Professions) that open a short list of links, and a checklist per character. <a href="./">The live dashboard</a> is unchanged.</p>
 <section class="onair" aria-label="Right now">
   <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
     <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
@@ -1273,6 +1287,44 @@ draw(); setInterval(draw,1000);
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
   window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+})();
+</script>
+<script>
+/* Tools rail, round 5 (Dec 29, 2026): built from tools.json so a button's links can be changed without touching the page. */
+(function(){
+  const host=document.getElementById('railList'), rail=document.querySelector('.rail'); if(!host) return;
+  const FALLBACK={"tools":[{"id":"builds","name":"Builds","note":"Gear, weapons and loadouts","links":[{"text":"Doomeris","note":"Builds, gear and calculators. Some are for its Patreon supporters.","url":"https://doomeris.com/once-human/"},{"text":"Our builds guide","note":"What to run first","url":"#guides/builds"},{"text":"Crew builds","note":"In #builds on Discord"}]},{"id":"mods","name":"Mods","note":"Mods and pity","links":[{"text":"Doomeris","note":"Mods and pity values","url":"https://doomeris.com/once-human/"},{"text":"Our mods and pity guide","url":"#guides/mods"}]},{"id":"map","name":"Map","note":"Opens the interactive map","links":[{"text":"Hidden Gaming Lair map","url":"https://oncehuman.th.gl/"}]},{"id":"deviants","name":"Deviants","note":"Deviations and fusion","links":[{"text":"Fusion guide","note":"Timesaver","url":"https://timesaver.gg/blog/once-human-deviation-fusion-guide"},{"text":"Our fusion guide","url":"#guides/fusion"},{"text":"Doomeris","note":"Deviations list","url":"https://doomeris.com/once-human/"}]},{"id":"professions","name":"Professions","note":"Beastmaster, Chef, Gardener","links":[{"text":"Which profession?","note":"Our guide","url":"#guides/professions"},{"text":"Beastmaster","note":"Up to three animals out, some you can ride."},{"text":"Chef","note":"Two food and two drink buffs at once."},{"text":"Recipe spots","note":"Chef: recipes are a pin type on the map.","url":"https://oncehuman.th.gl/"},{"text":"Gardener","note":"Plant crops in the wild, up to 50 at a time."}]}]};
+  const ICON={builds:'<path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-7 5-6-6z"/>',
+    mods:'<path d="M24 5l16 9.5v19L24 43 8 33.500v-19z"/><circle cx="24" cy="24" r="6.5"/>',
+    map:'<path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/>',
+    deviants:'<circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/>',
+    professions:'<path d="M8 22h32v6a14 14 0 0 1-14 14h-4A14 14 0 0 1 8 28z"/><path d="M18 14c0-3 3-3 3-6M27 14c0-3 3-3 3-6"/>',
+    other:'<circle cx="24" cy="24" r="16"/><path d="M24 16v16M16 24h16"/>'};
+  const okUrl=u=>typeof u==='string'&&(/^https?:\/\//i.test(u)||/^#[\w\/-]+$/.test(u));
+  const el=(t,c,txt)=>{const e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;};
+  function label(t){const sp=el('span'); sp.append(el('b','',t.name)); if(t.note) sp.append(el('small','',t.note)); return sp;}
+  function icon(id){const w=el('span'); w.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICON[id]||ICON.other)+'</svg>'; return w.firstChild;}
+  function link(a,l){if(/^#/.test(l.url)) a.href=l.url; else{a.href=l.url; a.target='_blank'; a.rel='noopener noreferrer';}}
+  let sig='';
+  function build(T){
+    const list=(T&&Array.isArray(T.tools)?T.tools:[]).filter(t=>t&&t.id&&t.name&&Array.isArray(t.links)).slice(0,8);
+    if(!list.length) return; const s=JSON.stringify(list); if(s===sig) return; sig=s;
+    host.replaceChildren(); rail.classList.remove('open');
+    list.forEach(t=>{
+      const links=t.links.filter(l=>l&&l.text).slice(0,10), real=links.filter(l=>okUrl(l.url));
+      if(links.length===1&&real.length===1){const a=el('a','rl'); link(a,real[0]); a.append(icon(t.id),label(t)); host.append(a); return;}
+      const b=el('button','rl'), pid='rlp-'+String(t.id).replace(/[^\w-]/g,''); b.type='button'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',pid);
+      b.append(icon(t.id),label(t),el('span','car','\u203A'));
+      const p=el('div','rl-panel'); p.id=pid; p.hidden=true;
+      links.forEach(l=>{const row=okUrl(l.url)?el('a'):el('div'); if(okUrl(l.url)) link(row,l); row.append(el('b','',l.text)); if(l.note) row.append(el('small','',l.note)); p.append(row);});
+      b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';
+        host.querySelectorAll('button.rl').forEach(x=>{x.setAttribute('aria-expanded','false'); document.getElementById(x.getAttribute('aria-controls')).hidden=true;});
+        b.setAttribute('aria-expanded',String(open)); p.hidden=!open; rail.classList.toggle('open',open);});
+      host.append(b,p);
+    });
+  }
+  build(FALLBACK);
+  (async function(){try{const r=await fetch('tools.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.tools)) build(j);}}catch(e){}})();
 })();
 </script>
 <script>
