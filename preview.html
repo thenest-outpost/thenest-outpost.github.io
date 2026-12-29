@@ -203,6 +203,42 @@ div.rl{opacity:.8}
 body[data-lane="new"] .deck .grp.green{display:block!important;order:2;flex:2 1 280px}
 body[data-lane="new"] .deck .grp.amber{order:1;flex:1 1 140px}
 body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
+/* Layout round 4 (Dec 29): your time chip top right, loot + med bags lead, rail runs down to the timers, personal timers. */
+.deck{position:relative}
+.mytime{position:absolute;top:-6px;right:0;display:flex;align-items:baseline;gap:8px;padding:3px 12px;border-radius:99px;background:#0c0a07;box-shadow:inset 0 0 10px rgba(0,0,0,.8)}
+.mytime span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mytime b{font-family:"Orbitron",ui-monospace,monospace;font-size:.92rem;color:#e9e2d0;text-shadow:0 0 8px rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+.mytime i{font-style:normal;font-size:.66rem;color:var(--muted)}
+.deck .grp .lcd.lead{order:-1}
+.deck .grp.mine{order:3}
+.grp.mine .lcd{border-color:#16323a;flex:0 1 190px}
+.grp.mine .lcd .d{color:#6fd6ff;text-shadow:0 0 9px rgba(80,200,255,.55),0 0 2px #c9f1ff}
+.my-hint{font-weight:400;letter-spacing:.04em;text-transform:none;opacity:.7;margin-left:6px}
+.grp.mine .row:empty{display:none}
+.grp.mine .row{margin-bottom:10px}
+.my-t .x,.my-t .r{position:absolute;top:4px;z-index:1;width:24px;height:24px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;opacity:.5}
+.my-t .x{right:4px}.my-t .r{left:4px}
+.my-t:hover .x,.my-t:hover .r,.my-t .x:focus-visible,.my-t .r:focus-visible{opacity:1}
+.my-t .x:hover{color:var(--pvp)}.my-t .r:hover{color:#6fd6ff}
+.my-t .x:focus-visible,.my-t .r:focus-visible{outline:2px solid var(--amber)}
+.my-t.done{border-color:#6fd6ff!important;animation:myDone 1s steps(2) infinite}
+.my-t.done .d{color:#fff!important}
+@keyframes myDone{50%{box-shadow:inset 0 0 18px rgba(0,0,0,.85),0 0 0 2px rgba(111,214,255,.55)}}
+.my-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.my-add input,.my-add button{font:inherit;font-size:.86rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px;min-height:36px}
+.my-add #myName{flex:1 1 170px;min-width:0;max-width:260px}
+.my-add #myDur{width:108px}
+.my-add input::placeholder{color:var(--muted);opacity:.7}
+.my-add button{cursor:pointer}
+.my-add button[type=submit]{background:#6fd6ff;border-color:#6fd6ff;color:#06222c;font-weight:600}
+.my-quick{display:flex;gap:4px}
+.my-quick button{padding:6px 9px;color:var(--muted)}
+.my-quick button:hover{color:var(--ink);border-color:#6fd6ff}
+.my-snd{margin-left:auto;background:none!important;border-style:dashed!important;color:var(--muted)!important;font-size:.78rem!important}
+.my-add :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.my-add input.bad{border-color:var(--pvp)}
+@media (max-width:900px){.rail{min-height:0!important}.mytime{position:static;margin-left:auto;order:-1}}
+@media (prefers-reduced-motion:reduce){.my-t.done{animation:none}}
 </style>
 </head>
 <body data-skin="outpost">
@@ -262,7 +298,7 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
   <button role="tab" data-view="scenarios" aria-selected="false">All scenarios<small>Openings and one-liners</small></button>
   <button role="tab" data-view="guides" aria-selected="false">Guides<small>New here? Start with this</small></button>
 </nav>
-<p class="pv-note">Preview page: where changes get tried first. Right now it matches <a href="./">the live dashboard</a>.</p>
+<p class="pv-note">Preview page: where changes get tried first. Trying now: your own timers, your time moved to the top right, loot and med bags first, and a taller Tools rail. <a href="./">The live dashboard</a> is unchanged.</p>
 <section class="onair" aria-label="Right now">
   <div class="oa-top"><span class="oa-dot" aria-hidden="true"></span><span class="oa-tag">Outpost radio</span><span class="oa-time" id="oaTime"></span>
     <div class="lane" role="group" aria-label="How much detail"><button type="button" data-lane="new" aria-pressed="true">New here</button><button type="button" data-lane="sweat" aria-pressed="false">Sweat</button></div></div>
@@ -275,8 +311,8 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
     <div class="lcd"><div class="d" data-lcd="wkreset">--:--:--</div><div class="t">Weekly reset</div><div class="w" data-when="wkreset"></div></div>
     <div class="lcd"><div class="d" data-lcd="vendor">--:--:--</div><div class="t">Vendor reset</div><div class="w" data-when="vendor"></div></div>
     <div class="lcd"><div class="d" data-lcd="devbox">--:--:--</div><div class="t">Deviation boxes</div><div class="w" data-when="devbox"></div></div>
-    <div class="lcd"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
-    <div class="lcd"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
+    <div class="lcd lead"><div class="d" data-lcd="loot">--:--:--</div><div class="t">Loot reset</div><div class="w" data-when="loot"></div></div>
+    <div class="lcd lead"><div class="d" data-lcd="med">--:--:--</div><div class="t">Med bags</div><div class="w" data-when="med"></div></div>
   </div></div>
   <div class="grp amber"><h2>Our server</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="maint">--:--:--</div><div class="t">Next maintenance</div><div class="w" data-when="maint"></div></div>
@@ -284,8 +320,18 @@ body[data-lane="new"] .deck .grp.green .lcd:nth-child(n+3){display:none}
   </div></div>
   <div class="grp pale"><h2>Elsewhere</h2><div class="row">
     <div class="lcd"><div class="d" data-lcd="dream">--:--:--</div><div class="t">Endless Dream opens</div><div class="w" data-when="dream"></div></div>
-    <div class="lcd"><div class="d" data-now>--:--</div><div class="t">Your time</div><div class="w" data-tzname>Local</div></div>
   </div></div>
+  <div class="grp mine wide" id="myGrp"><h2>Your timers <span class="my-hint">only on this device</span></h2>
+    <div class="row" id="myRow"></div>
+    <form class="my-add" id="myAdd" autocomplete="off">
+      <input id="myName" type="text" maxlength="28" placeholder="Oven, event, respawn..." aria-label="Timer name">
+      <input id="myDur" type="text" inputmode="numeric" maxlength="8" placeholder="min or 1:30" aria-label="How long: minutes, or hours:minutes">
+      <button type="submit">Start</button>
+      <span class="my-quick" role="group" aria-label="Quick start"><button type="button" data-min="5">5m</button><button type="button" data-min="15">15m</button><button type="button" data-min="30">30m</button><button type="button" data-min="60">1h</button></span>
+      <button type="button" class="my-snd" id="mySnd" aria-pressed="true">Sound on</button>
+    </form>
+  </div>
+  <div class="mytime" aria-label="Your local time"><span>Your time</span><b data-now>--:--</b><i data-tzname>Local</i></div>
 </section>
 <section class="group" id="todo" aria-label="Reset checklist">
   <h2>Do this before the reset</h2>
@@ -1177,6 +1223,101 @@ draw(); setInterval(draw,1000);
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
   window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+})();
+</script>
+<script>
+/* Layout round 4 (Dec 29, 2026): personal timers + the Tools rail stretched down to the timers. */
+(function(){
+  const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+  /* Rail: at desktop width, run it down to the bottom of the timer group (or the radio). */
+  const rail=document.querySelector('.rail');
+  function fitRail(){
+    if(!rail) return;
+    if(window.innerWidth<=900){rail.style.minHeight=''; return;}
+    const deck=document.querySelector('.deck'), air=document.querySelector('.onair');
+    const el=deck&&!deck.hidden?deck:(air&&!air.hidden?air:null);
+    if(!el){rail.style.minHeight=''; return;}
+    rail.style.minHeight='0px';
+    const h=el.getBoundingClientRect().bottom-rail.getBoundingClientRect().top;
+    rail.style.minHeight=h>0?Math.round(h)+'px':'';
+  }
+  window.addEventListener('resize',fitRail);
+  document.addEventListener('click',()=>setTimeout(fitRail,0));
+
+  /* Personal timers: saved in this browser only. */
+  const KEY='nest-my-timers', SND='nest-my-sound', row=$('myRow'), form=$('myAdd');
+  if(!row||!form){fitRail(); setInterval(fitRail,1500); return;}
+  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v)?v:[];}catch(e){return [];}};
+  const write=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  let list=read(), sound=true; try{sound=localStorage.getItem(SND)!=='off';}catch(e){}
+  const fmtT=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+  /* "15" = minutes, "1:30" = hours:minutes, "1h30m", "45s", "90m" */
+  function parse(t){
+    t=String(t||'').trim().toLowerCase(); if(!t) return 0;
+    let m=t.match(/^(\d{1,3}):(\d{1,2})$/); if(m) return (+m[1]*60+ +m[2])*60000;
+    if(/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t)*60000);
+    let ms=0, any=false; t.replace(/(\d+(?:\.\d+)?)\s*(h|m|s)/g,(_,n,u)=>{any=true; ms+=parseFloat(n)*(u==='h'?3600000:u==='m'?60000:1000);});
+    return any?Math.round(ms):0;
+  }
+  function beep(){
+    if(!sound) return;
+    try{const C=window.AudioContext||window.webkitAudioContext, c=new C(); [0,.22,.44].forEach((t,i)=>{const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=i===2?1175:880; g.gain.setValueAtTime(.0001,c.currentTime+t); g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18); o.connect(g); g.connect(c.destination); o.start(c.currentTime+t); o.stop(c.currentTime+t+.2);}); setTimeout(()=>c.close(),1200);}catch(e){}
+  }
+  function build(){
+    row.textContent='';
+    list.forEach(t=>{
+      const d=document.createElement('div'); d.className='lcd my-t'; d.dataset.id=t.id;
+      const r=document.createElement('button'); r.type='button'; r.className='r'; r.textContent='\u21bb'; r.title='Start it over'; r.setAttribute('aria-label','Start '+t.name+' over');
+      const x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='\u00d7'; x.title='Remove'; x.setAttribute('aria-label','Remove '+t.name);
+      const n=document.createElement('div'); n.className='d'; n.textContent='--:--:--';
+      const l=document.createElement('div'); l.className='t'; l.textContent=t.name;
+      const w=document.createElement('div'); w.className='w';
+      d.append(r,x,n,l,w); row.append(d);
+    });
+    draw(); fitRail();
+  }
+  let baseTitle=document.title;
+  function draw(){
+    const now=Date.now(); let changed=false, ringing=0;
+    list.forEach(t=>{
+      const d=row.querySelector('[data-id="'+t.id+'"]'); if(!d) return;
+      const left=t.end-now, n=d.querySelector('.d'), w=d.querySelector('.w');
+      if(left<=0){
+        if(!t.rang){t.rang=1; changed=true; if(now-t.end<60000) beep();}
+        d.classList.add('done'); n.textContent='DONE'; w.textContent='Ended '+fmtT.format(t.end); ringing++;
+      }else{
+        d.classList.remove('done');
+        const s=Math.ceil(left/1000), hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+        n.textContent=pad(hh)+':'+pad(mm)+':'+pad(ss); w.textContent='Ends '+fmtT.format(t.end);
+      }
+    });
+    if(changed) write(list);
+    document.title=(ringing?'\u23f0 '+ringing+' done \u00b7 ':'')+baseTitle;
+  }
+  function add(name,ms){
+    if(!(ms>=1000) || ms>99*3600000) return false;
+    if(list.length>=12) list.shift();
+    list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:(name||'').trim().slice(0,28)||'Timer',dur:ms,end:Date.now()+ms});
+    write(list); build(); return true;
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault(); const dur=$('myDur'), ok=add($('myName').value,parse(dur.value));
+    dur.classList.toggle('bad',!ok); if(ok){$('myName').value=''; dur.value='';} else dur.focus();
+  });
+  form.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.min){add($('myName').value,+b.dataset.min*60000); $('myName').value=''; $('myDur').classList.remove('bad');}
+    if(b.id==='mySnd'){sound=!sound; try{localStorage.setItem(SND,sound?'on':'off');}catch(e){} snd(); if(sound) beep();}
+  });
+  row.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; const id=b.closest('.my-t').dataset.id;
+    if(b.classList.contains('x')) list=list.filter(t=>t.id!==id);
+    if(b.classList.contains('r')) list.forEach(t=>{if(t.id===id){t.end=Date.now()+t.dur; delete t.rang;}});
+    write(list); build();
+  });
+  function snd(){const b=$('mySnd'); b.setAttribute('aria-pressed',String(sound)); b.textContent=sound?'Sound on':'Sound off';}
+  window.addEventListener('storage',e=>{if(e.key===KEY){list=read(); build();}});
+  snd(); build(); setInterval(draw,500); setInterval(fitRail,1500);
 })();
 </script>
 </body>
