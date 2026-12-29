@@ -1,6 +1,17 @@
 {
- "updated": 1798497121601,
+ "updated": 1798506001852,
  "posts": [
+  {
+   "id": "1587273483404967957",
+   "kind": "devs",
+   "title": "Version 3.2.3 is the current patch (Dec 16)",
+   "body": "What it brought: more ways to get Mods, custom dye on more fashion pieces, the Christmas events, and new Custom Server content. Scenario sign-ups and Territory building got some polish, plus bug fixes. Full notes from the devs:\nhttps://store.steampowered.com/news/app/2139460/view/680770007290872020",
+   "link": "https://store.steampowered.com/news/app/2139460/view/680770007290872020",
+   "img": "",
+   "by": "Wren",
+   "at": 1798505888559,
+   "pinned": false
+  },
   {
    "id": "1587158720230457415",
    "kind": "hive",
