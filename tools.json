@@ -1,27 +1,31 @@
 {
-  "note": "The Tools rail on the dashboard. Each tool is one button; its links open in a short list under it. A tool with one link opens it directly. A link with no url shows as a plain note. Edit this file to change what a button holds.",
+  "note": "The Tools rail on the dashboard. Each tool is one button; its links open in a short list under it. A tool with one link opens it directly. A link with no url shows as a plain note. 'checked' is the last day somebody looked at the links to see they are still current. Edit this file to change what a button holds.",
   "tools": [
-    {"id": "builds", "name": "Builds", "note": "Gear, weapons and loadouts", "links": [
-      {"text": "Doomeris", "note": "Builds, gear and calculators. Some are for its Patreon supporters.", "url": "https://doomeris.com/once-human/"},
+    {"id": "builds", "name": "Builds", "note": "Gear, weapons and loadouts", "checked": "Dec 29, 2026", "links": [
+      {"text": "Meta-Builds", "note": "Build planner, community builds and meta picks", "url": "https://meta-builds.net/"},
+      {"text": "Doomeris", "note": "Damage calculator and builds sheet, for its supporters", "url": "https://doomeris.com/once-human/"},
       {"text": "Our builds guide", "note": "What to run first", "url": "#guides/builds"},
       {"text": "Crew builds", "note": "In #builds on Discord"}
     ]},
-    {"id": "mods", "name": "Mods", "note": "Mods and pity", "links": [
-      {"text": "Doomeris", "note": "Mods and pity values", "url": "https://doomeris.com/once-human/"},
+    {"id": "mods", "name": "Mods", "note": "Mods and pity", "checked": "Dec 29, 2026", "links": [
+      {"text": "Doomeris: Mods and Pity", "note": "Every mod and where it drops", "url": "https://doomeris.com/once-human/mods/"},
+      {"text": "Meta-Builds", "note": "Mod collection: suffixes, shiny variants, levels", "url": "https://meta-builds.net/"},
       {"text": "Our mods and pity guide", "url": "#guides/mods"}
     ]},
     {"id": "map", "name": "Map", "note": "Opens the interactive map", "links": [
       {"text": "Hidden Gaming Lair map", "url": "https://oncehuman.th.gl/"}
     ]},
-    {"id": "deviants", "name": "Deviants", "note": "Deviations and fusion", "links": [
+    {"id": "deviants", "name": "Deviants", "note": "Deviations and fusion", "checked": "Dec 29, 2026", "links": [
+      {"text": "Doomeris: All Deviations", "url": "https://doomeris.com/once-human/deviations/"},
       {"text": "Fusion guide", "note": "Timesaver", "url": "https://timesaver.gg/blog/once-human-deviation-fusion-guide"},
-      {"text": "Our fusion guide", "url": "#guides/fusion"},
-      {"text": "Doomeris", "note": "Deviations list", "url": "https://doomeris.com/once-human/"}
+      {"text": "Meta-Builds", "note": "Deviation collection, track your copies", "url": "https://meta-builds.net/"},
+      {"text": "Our fusion guide", "url": "#guides/fusion"}
     ]},
-    {"id": "professions", "name": "Professions", "note": "Beastmaster, Chef, Gardener", "links": [
+    {"id": "professions", "name": "Professions", "note": "Beastmaster, Chef, Gardener", "checked": "Dec 29, 2026", "links": [
       {"text": "Which profession?", "note": "Our guide", "url": "#guides/professions"},
       {"text": "Beastmaster", "note": "Up to three animals out, some you can ride."},
       {"text": "Chef", "note": "Two food and two drink buffs at once."},
+      {"text": "Doomeris: All Foods", "note": "Chef: the food list", "url": "https://doomeris.com/once-human/food/"},
       {"text": "Recipe spots", "note": "Chef: recipes are a pin type on the map.", "url": "https://oncehuman.th.gl/"},
       {"text": "Gardener", "note": "Plant crops in the wild, up to 50 at a time."}
     ]}
