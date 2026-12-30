@@ -434,6 +434,9 @@ button.rl[aria-expanded="true"] .car{transform:rotate(90deg);color:var(--amber)}
 .gold,.blk li span:last-child{color:var(--amber)}
 .blk b{font-family:var(--display);font-variant-numeric:tabular-nums;color:var(--teal)}
 .dim{color:var(--muted)}
+.crew-tips{margin-top:14px;border-left:3px solid var(--teal)}
+.crew-tips ul{margin:0;padding-left:18px}
+.crew-tips li{margin:4px 0}
 .smp{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;border:1px dashed var(--muted);border-radius:99px;padding:1px 8px;color:var(--muted);margin-left:6px;white-space:nowrap}
 .group h2{font-size:1.1rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .group .note{margin:4px 0 14px;color:var(--muted);font-size:.9rem;max-width:65ch}
@@ -1254,7 +1257,8 @@ draw(); setInterval(draw,1000);
   const DAY=864e5; let KEY='nest-ticks', SKEY='nest-streak';
   const dayStart=(t)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),13);if(s>t)s-=DAY;return s;};
   const weekStart=(t,wd,h)=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-((d.getUTCDay()-wd+7)%7)*DAY;if(s>t)s-=7*DAY;return s;};
-  const start={day:t=>dayStart(t),week:t=>weekStart(t,1,13),vendor:t=>weekStart(t,5,23)};
+  const NS_=()=>window.NEST_START||{};
+  const start={day:t=>NS_().day?NS_().day(t):dayStart(t),week:t=>NS_().week?NS_().week(t):weekStart(t,1,13),vendor:t=>NS_().vendor?NS_().vendor(t):weekStart(t,5,23)};
   const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const FALLBACK={checklist:[{id:'bounties',text:'Use your Market Bounties free refreshes.',resets:'day'},{id:'commissions',text:'Finish any 5 commissions to claim the board.',resets:'week'},{id:'vendor',text:'Sell up to your vendor cap before the vendor reset.',resets:'vendor'}],
@@ -1274,7 +1278,7 @@ draw(); setInterval(draw,1000);
     const day=document.getElementById('ckDay'), wk=document.getElementById('ckWeek'); day.replaceChildren(); wk.replaceChildren();
     items.forEach(x=>{const row=document.createElement('div'), l=document.createElement('label'), i=document.createElement('input'), t=document.createElement('span'), x2=document.createElement('button');
       row.className='ck-row'; l.className='ck-i'; i.type='checkbox'; i.dataset.ck=x.id; i.dataset.per=x.resets; t.textContent=x.text;
-      if(CLEARS[x.resets]){const e=document.createElement('em'); e.textContent=' '+CLEARS[x.resets]; t.appendChild(e);}
+      if(CLEARS[x.resets]){const e=document.createElement('em'); e.textContent=' '+((window.NEST_CLEARS||{})[x.resets]||CLEARS[x.resets]); t.appendChild(e);}
       if(x.own){const e=document.createElement('em'); e.className='ck-own'; e.textContent='yours'; t.appendChild(e);}
       x2.type='button'; x2.className='ck-x'; x2.textContent='\u00d7'; x2.dataset.rm=x.id; x2.dataset.own=x.own?'1':''; x2.setAttribute('aria-label',(x.own?'Delete: ':'Hide: ')+x.text); x2.title=x.own?'Delete':'Hide from my list';
       l.append(i,t); row.append(l,x2); (x.resets==='day'?day:wk).appendChild(row);});
@@ -1322,6 +1326,7 @@ draw(); setInterval(draw,1000);
   async function pull(){
     let L=window.NEST_LISTS||FALLBACK;
     try{const r=await fetch('lists.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.checklist)) L=j;}}catch(e){}
+    if(Array.isArray(window.NEST_SHEET_CK)&&window.NEST_SHEET_CK.length) L=Object.assign({},L,{checklist:window.NEST_SHEET_CK});
     window.NEST_LISTS=L; build(L); draw(); if(window.nestRadioTick) window.nestRadioTick();
   }
   const lines=[
@@ -1346,7 +1351,7 @@ draw(); setInterval(draw,1000);
     document.getElementById('ckStreak').textContent=live>1?live+' days in a row on the dailies.':live===1?'Day one of a streak.':'';
   }
   root.addEventListener('change',e=>{const b=e.target; if(!b.dataset||!b.dataset.ck) return; const t=read(KEY); if(b.checked)t[b.dataset.ck]=start[b.dataset.per](Date.now()); else delete t[b.dataset.ck]; write(KEY,t); draw();});
-  window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); pull(); setInterval(draw,30000); setInterval(pull,120000);
+  window.NEST_LISTS=window.NEST_LISTS||FALLBACK; build(window.NEST_LISTS); draw(); if(window.nestRadioTick) window.nestRadioTick(); window.nestListsPull=pull; pull(); setInterval(draw,30000); setInterval(pull,120000);
 })();
 </script>
 <script>
@@ -1463,8 +1468,8 @@ draw(); setInterval(draw,1000);
       host.append(b,p);
     });
   }
-  build(FALLBACK);
-  (async function(){try{const r=await fetch('tools.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.tools)) build(j);}}catch(e){}})();
+  build(FALLBACK); window.nestToolsBuild=build;
+  (async function(){try{const r=await fetch('tools.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}); if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.tools)&&!window.NEST_SHEET_TOOLS) build(j);}}catch(e){}})();
 })();
 </script>
 <script>
@@ -1562,6 +1567,130 @@ draw(); setInterval(draw,1000);
   window.addEventListener('storage',e=>{if(e.key===KEY){list=read(); build();}});
   snd(); build(); setInterval(draw,500); setInterval(fitRail,1500);
 })();
+</script>
+<script>
+/* Control sheet (Dec 30, 2026): a Google Sheet a few trusted people can type in. Each tab feeds one part of this page.
+   The sheet only ever adds to or replaces what the page already has; if it cannot be read, the page runs on its own files. */
+(function(){
+  const ID='1CfoPS8NUywatKrSMDF1Db74pSAiCVCjdL6pgSMin-YA';
+  const url=tab=>'https://docs.google.com/spreadsheets/d/'+ID+'/gviz/tq?tqx=out:csv&headers=0&sheet='+encodeURIComponent(tab)+'&t='+Math.floor(Date.now()/60000);
+  function csv(s){const rows=[];let row=[],cur='',q=false;
+    for(let i=0;i<s.length;i++){const ch=s[i];
+      if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+      else if(ch==='"')q=true; else if(ch===','){row.push(cur);cur='';}
+      else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(ch!=='\r')cur+=ch;}
+    if(cur!==''||row.length){row.push(cur);rows.push(row);} return rows;}
+  /* Rows under the header row whose first cell is `first`, as objects keyed by lower-case header. */
+  async function tab(name,first){
+    const r=await fetch(url(name),{cache:'no-store'}); if(!r.ok) throw new Error(name+' '+r.status);
+    const rows=csv(await r.text()).map(x=>x.map(c=>String(c).trim()));
+    const h=rows.findIndex(x=>(x[0]||'').toLowerCase()===first.toLowerCase()); if(h<0) throw new Error(name+': no header row');
+    const keys=rows[h].map(k=>k.toLowerCase());
+    return rows.slice(h+1).filter(x=>x.some(c=>c)).slice(0,200).map(x=>{const o={};keys.forEach((k,i)=>{if(k)o[k]=(x[i]||'').slice(0,500);});return o;});
+  }
+  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+  const yes=v=>!/^no$/i.test(v||'');
+
+  /* ---- Clocks ---- */
+  const DAYMS=864e5, ZONE={utc:'UTC',eastern:'America/New_York',central:'America/Chicago',mountain:'America/Denver',pacific:'America/Los_Angeles'};
+  const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  function parts(t,tz){const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(t).forEach(x=>p[x.type]=+x.value);return p;}
+  /* The instant when a wall clock in tz reads y-m-d h:mi. d may run past the month end. */
+  function zoned(y,m,d,h,mi,tz){const want=Date.UTC(y,m-1,d,h,mi);let t=want;
+    for(let i=0;i<3;i++){const p=parts(t,tz);t+=want-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);} return t;}
+  function spec(o){
+    const tm=/^(\d{1,2}):(\d{2})$/.exec(o.time||''); if(!tm||+tm[1]>23||+tm[2]>59) return null;
+    const tz=ZONE[(o['time zone']||'utc').toLowerCase()]||'UTC', h=+tm[1], mi=+tm[2], rep=(o.repeats||'').toLowerCase();
+    const dt=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(o.date||'');
+    /* every occurrence within about two weeks either side of t */
+    let near;
+    if(rep==='every day') near=t=>{const p=parts(t,tz),a=[];for(let i=-2;i<=2;i++)a.push(zoned(p.year,p.month,p.day+i,h,mi,tz));return a;};
+    else if(rep==='every week'){const wd=WD.indexOf((o.day||'').toLowerCase()); if(wd<0) return null;
+      near=t=>{const p=parts(t,tz),a=[];for(let i=-8;i<=8;i++){if(new Date(Date.UTC(p.year,p.month-1,p.day+i)).getUTCDay()===wd)a.push(zoned(p.year,p.month,p.day+i,h,mi,tz));}return a;};}
+    else if(rep==='every 2 weeks'){if(!dt) return null;
+      near=t=>{const k=Math.floor((t-zoned(+dt[1],+dt[2],+dt[3],h,mi,tz))/(14*DAYMS)),a=[];for(let i=k-1;i<=k+2;i++)a.push(zoned(+dt[1],+dt[2],+dt[3]+14*i,h,mi,tz));return a;};}
+    else if(rep==='one time'){if(!dt) return null; return {rep,at:zoned(+dt[1],+dt[2],+dt[3],h,mi,tz),span:7*DAYMS};}
+    else return null;
+    return {rep,span:rep==='every day'?DAYMS:rep==='every week'?7*DAYMS:14*DAYMS,
+      next:()=>{const n=Date.now();return near(n).filter(x=>x>n).sort((a,b)=>a-b)[0];},
+      prev:t=>near(t).filter(x=>x<=t).sort((a,b)=>b-a)[0]};
+  }
+  const BUILTIN={'daily reset':'daily','weekly reset':'wkreset','vendor reset':'vendor','next maintenance':'maint'};
+  const PERIOD={daily:['day','every day'],wkreset:['week','every week'],vendor:['vendor','every week']};
+  let added=[];
+  function applyClocks(rows){
+    if(typeof clocks==='undefined'||typeof byKey==='undefined') return;
+    added.forEach(c=>{c.el.remove(); if(c.lcd)c.lcd.remove(); const i=clocks.indexOf(c); if(i>=0)clocks.splice(i,1); delete byKey[c.key];}); added=[];
+    const starts={}, clears={}, deckRow=document.querySelector('.deck .grp.green .row'), wall=document.getElementById('resets');
+    rows.forEach(o=>{
+      const name=(o.name||'').slice(0,60); if(!name) return; const sp=spec(o); if(!sp) return;
+      const bk=BUILTIN[name.toLowerCase()];
+      if(bk&&byKey[bk]){const c=byKey[bk];
+        if(sp.at){c.at=sp.at; delete c.next; c.target=sp.at;} else {delete c.at; c.next=sp.next; c.target=sp.next();}
+        c.span=sp.span; if(o.note){c.tag=o.note.slice(0,300); const tg=c.el&&c.el.querySelector('.tag'); if(tg)tg.textContent=c.tag;}
+        const pd=PERIOD[bk]; if(pd&&sp.rep===pd[1]){starts[pd[0]]=sp.prev; if(sp.rep==='every week'){const d=(o.day||'');clears[pd[0]]='Clears '+d.charAt(0).toUpperCase()+d.slice(1).toLowerCase()+'.';}}
+        return;}
+      if(!yes(o.show)||added.length>=12||!wall) return;
+      const key='x-'+slug(name); if(byKey[key]) return;
+      const c={key,box:'resets',name,span:sp.span,tag:(o.note||(o.repeats||'')).slice(0,300)}; if(sp.at)c.at=sp.at; else c.next=sp.next;
+      const el=mk('article','clock');
+      el.innerHTML='<svg viewBox="0 0 120 120" role="img" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="'+C+'" stroke-dashoffset="0"/><g class="tk"></g><line class="hand" x1="60" y1="22" x2="60" y2="14"/><text class="read" x="60" y="62" text-anchor="middle">--</text><text class="sub" x="60" y="78" text-anchor="middle">TO GO</text></svg><h3></h3><div class="when"></div><span class="tag"></span>';
+      el.querySelector('h3').textContent=name; el.querySelector('.tag').textContent=c.tag; ticks(el.querySelector('.tk'),60,60,40,43,12);
+      wall.appendChild(el); c.el=el; c.target=c.at||c.next();
+      if(deckRow){const l=mk('div','lcd'), d=mk('div','d','--:--:--'), w=mk('div','w'); d.dataset.lcd=key; w.dataset.when=key; l.append(d,mk('div','t',name),w); deckRow.appendChild(l); c.lcd=l;}
+      clocks.push(c); byKey[key]=c; added.push(c);
+    });
+    window.NEST_START=starts; window.NEST_CLEARS=clears;
+  }
+
+  /* ---- Tools rail ---- */
+  const ICONID={builds:'builds',mods:'mods',map:'map',deviants:'deviants',professions:'professions'};
+  function applyTools(rows){
+    const list=[], by={};
+    rows.forEach(o=>{const b=(o.button||'').slice(0,40); if(!b||!o['link text']) return;
+      let t=by[b.toLowerCase()]; if(!t){t=by[b.toLowerCase()]={id:ICONID[b.toLowerCase()]||slug(b),name:b,note:'',links:[]}; list.push(t);}
+      if(o['button note']&&!t.note) t.note=o['button note'].slice(0,80);
+      if(o['links checked']&&!t.checked) t.checked=o['links checked'].slice(0,24);
+      const l={text:o['link text'].slice(0,80)}; if(o['link note'])l.note=o['link note'].slice(0,160); if(o.url)l.url=o.url; t.links.push(l);});
+    if(list.length&&window.nestToolsBuild){window.NEST_SHEET_TOOLS=true; window.nestToolsBuild({tools:list});}
+  }
+
+  /* ---- Checklist ---- */
+  const PER={'every day':'day','every week':'week','at vendor reset':'vendor'};
+  function applyChecklist(rows){
+    const seen={}, out=[];
+    rows.forEach(o=>{const text=(o.item||'').slice(0,200), per=PER[(o.clears||'').toLowerCase()]; if(!text||!per) return;
+      const id=slug(o['short id']||text); if(!id||seen[id]) return; seen[id]=1; out.push({id,text,resets:per});});
+    if(out.length){window.NEST_SHEET_CK=out.slice(0,30);} 
+  }
+
+  /* ---- Crew tips under each guide ---- */
+  const GUIDE={'the basics':'basics','professions':'professions','which build':'builds','leveling fast':'leveling','mods and pity':'mods','deviant fusion':'fusion'};
+  function applyTips(rows){
+    document.querySelectorAll('.crew-tips').forEach(e=>e.remove());
+    const by={};
+    rows.forEach(o=>{const g=GUIDE[(o.guide||'').toLowerCase()], tip=(o.tip||'').slice(0,400); if(!g||!tip||!yes(o.show)) return; (by[g]=by[g]||[]).push({tip,from:(o.from||'').slice(0,40)});});
+    Object.keys(by).forEach(g=>{const host=document.querySelector('.gt[data-gt="'+g+'"]'); if(!host) return;
+      const box=document.createElement('div'); box.className='box crew-tips'; const h=document.createElement('h3'); h.textContent='From the crew'; const ul=document.createElement('ul'); box.append(h,ul);
+      by[g].slice(0,12).forEach(t=>{const li=document.createElement('li'); li.textContent=t.tip; if(t.from){const s=document.createElement('span'); s.className='dim'; s.textContent=' \u00b7 '+t.from; li.appendChild(s);} ul.appendChild(li);});
+      host.appendChild(box);});
+  }
+
+  async function load(){
+    const jobs=[['Clocks','Name',applyClocks],['Tools','Button',applyTools],['Checklist','Item',applyChecklist],['Crew tips','Guide',applyTips]];
+    const res=await Promise.allSettled(jobs.map(j=>tab(j[0],j[1])));
+    res.forEach((r,i)=>{if(r.status==='fulfilled'){try{jobs[i][2](r.value);}catch(e){}}});
+    if(window.nestListsPull) window.nestListsPull();
+    window.NEST_SHEET_OK=res.map(r=>r.status==='fulfilled');
+  }
+  window.nestSheetTest={csv,spec,zoned,applyClocks,applyTools,applyChecklist,applyTips};
+  load(); setInterval(load,300000);
+})();
+</script>
+<script data-goatcounter="https://thenest-outpost.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* Visit counter (GoatCounter: no cookies, no personal data). Tabs and guides change the #hash without a page load, so count those too. */
+addEventListener('hashchange',()=>{try{if(window.goatcounter&&window.goatcounter.count&&location.hash.length>1) window.goatcounter.count({path:location.pathname+location.hash});}catch(e){}});
 </script>
 </body>
 </html>
